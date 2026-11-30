@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JalTwin · Smart water filter monitoring</title>
 <!-- Google Maps key for the Water Map. Paste your key between the quotes in content="". Leave empty to use the free map. -->
-<meta name="jaltwin-google-maps-key" content="AIzaSyBtDuPwC48iWCvKSKTeXY5kjBIXHXqIwLw">
+<meta name="jaltwin-google-maps-key" content="">
 <meta name="description" content="Monitoring, alerts, testing records and a public Water Passport for a low-cost village water filter.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='none' stroke='%230B5D73' stroke-width='3'/%3E%3Cpath d='M20 8c4.5 5.8 7.6 9.8 7.6 14.2a7.6 7.6 0 0 1-15.2 0C12.4 17.8 15.5 13.8 20 8z' fill='%23D0643A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -665,6 +665,57 @@ td{border-bottom-color:var(--line)}
 .pp-qr-why p{font-size:13px;color:var(--muted);margin-top:8px}
 @media (max-width:1100px){.wm-wrap{grid-template-columns:minmax(0,1fr)}.wm-mapcard{position:static}.wm-map{height:54vh}}
 @media (max-width:600px){.wm-search{flex:1 1 100%}.wm-tools select{flex:1 1 100%}.wm-tools .btn{flex:1}.wm-panel{padding:16px}.wm-mapcard{padding:10px}.wm-off{top:auto;bottom:12px;max-width:92%}.wm-st-grid{grid-template-columns:1fr}}
+/* ============ COST CALCULATOR ============ */
+.cc-wrap{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr)}
+.cc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cc-in{display:flex;align-items:center;gap:8px}.cc-in input{flex:1;min-width:0}.cc-in span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.cc-h{font-weight:600;font-size:15.5px;margin:16px 0 8px}
+.cc-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.cc-tbl th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:10px 6px 6px;border-bottom:1px solid var(--line)}
+.cc-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cc-tbl td:nth-child(2) input{width:64px}.cc-tbl td:nth-child(3) input{width:96px}
+.cc-tbl input,.plan-fam input,.cc-in input{min-height:36px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);padding:0 10px;font:inherit;font-size:14px}
+.cc-tbl input:focus,.cc-in input:focus,.plan-fam input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.cc-b{display:block;font-size:11.5px;color:var(--faint);margin-top:2px}.cc-b.online{color:var(--good)}
+.cc-tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
+.cc-res{position:sticky;top:92px}
+.cc-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.cc-big>div{padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.cc-big span{font-size:12.5px;color:var(--muted)}.cc-big b{font-size:30px;font-weight:700;font-family:var(--f-head);color:var(--primary)}.cc-big em{font-style:normal;font-size:12px;color:var(--faint)}
+.cc-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:14px}
+.cc-kv div{display:flex;flex-direction:column;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}.cc-kv span{color:var(--muted);font-size:12.5px}.cc-kv b{font-size:16px}
+.cc-cmp>div{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:13.5px;margin:8px 0}
+.cc-cmp i{height:12px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.cc-cmp b{display:block;height:100%;border-radius:9px;background:var(--primary)}.cc-cmp b.can{background:var(--warn)}
+.cc-cmp em{font-style:normal;font-weight:700;text-align:right}
+@media (max-width:1100px){.cc-wrap{grid-template-columns:minmax(0,1fr)}.cc-res{position:static}}
+@media (max-width:600px){.cc-grid{grid-template-columns:1fr}.cc-cmp>div{grid-template-columns:110px 1fr 60px}}
+/* ============ VILLAGE PLAN ============ */
+.plan{max-width:900px}
+.plan-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.plan-sheet{background:#fff;color:#1b1f27;border-radius:16px;padding:34px 38px;box-shadow:0 10px 40px rgba(0,0,0,.18);font-size:14.5px;line-height:1.5}
+.plan-sheet .note{color:#5b6170}
+.plan-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:3px solid #2f80c9;padding-bottom:14px;margin-bottom:6px}
+.plan-k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#2f80c9;font-weight:700}
+.plan-head h2{font-size:28px;margin:4px 0 2px;color:#1b1f27}
+.plan-qr{text-align:center}.plan-qr svg{width:110px;height:110px}.plan-qr small{display:block;font-size:11px;color:#5b6170}
+.plan-sheet section{margin-top:18px;break-inside:avoid}
+.plan-sheet h4{font-size:16px;margin-bottom:8px;color:#0f4c7a}
+.plan-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.plan-tbl th{text-align:left;background:#eef4fa;padding:7px 8px;font-size:12px}.plan-tbl td{padding:7px 8px;border-bottom:1px solid #e3e7ee;vertical-align:top}
+.plan-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.plan-chips span{font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}.plan-chips b{color:var(--c)}
+.plan-stages{margin:0;list-style:none;display:flex;flex-direction:column;gap:4px}.plan-stages li.off{color:#8a909c}.plan-stages small{color:#5b6170}
+.plan-warn{margin-top:8px;padding:10px 12px;border-radius:10px;background:#fff4e0;border:1px solid #f3c77a}.plan-warn p{font-size:13px;margin:2px 0}
+.plan-fam{display:flex;align-items:center;gap:10px;margin-bottom:10px}.plan-fam input{width:90px;background:#f4f6f9;color:#1b1f27;border-color:#cfd6e0}
+.plan-sheet .cc-big>div{background:#f4f6f9;border-color:#e3e7ee}.plan-sheet .cc-big b{color:#0f4c7a}.plan-sheet .cc-big span,.plan-sheet .cc-big em{color:#5b6170}
+.plan-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.plan-cols ul{margin:6px 0 0 16px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.plan-foot{margin-top:20px;padding-top:10px;border-top:1px solid #e3e7ee;font-size:11.5px;color:#5b6170}
+@media (max-width:700px){.plan-sheet{padding:20px 18px}.plan-cols{grid-template-columns:1fr}.plan-head{flex-direction:column}}
+@media print{.plan-sheet{box-shadow:none;padding:0;border-radius:0}.plan{max-width:none}.plan-fam{display:none}.main,.page{background:#fff!important}}
+/* ============ PASSPORT LANGUAGE ============ */
+.pp-lang{display:inline-flex;gap:4px;margin-top:10px;padding:3px;border-radius:99px;background:rgba(255,255,255,.18)}
+.pp-lang button{border:0;background:none;color:#fff;font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;cursor:pointer;opacity:.85}
+.pp-lang button.on{background:#fff;color:#0f4c7a;opacity:1}
+.pp[lang=hi],.pp[lang=kn]{line-height:1.55}
 
 </style>
 </head>
@@ -3112,14 +3163,14 @@ const WM_STATES = [
 /* Parameter info. Limits are the ones CGWB used in the annexures (BIS IS 10500 drinking-water limits; EC 3000 µS/cm for salinity). */
 const WM_INFO = {
   As: { n: 'Arsenic', u: 'ppb', lim: 10, c: '#ef4444', eff: 'Skin lesions and cancer risk after years of drinking', fix: 'f', how: 'Arsenic cartridge (iron-based media) after the biosand stage' },
-  U: { n: 'Uranium', u: 'ppb', lim: 30, c: '#e879f9', eff: 'Can damage kidneys over long use', fix: 'x', how: 'Our filter does not remove uranium. Use another source; a community RO or ion-exchange plant is needed here.' },
+  U: { n: 'Uranium', u: 'ppb', lim: 30, c: '#e879f9', eff: 'Can damage kidneys over long use', fix: 'x', how: 'Our filter does not remove uranium. If a lab test of your source confirms it, use another source or a community RO / ion-exchange plant.' },
   F: { n: 'Fluoride', u: 'mg/L', lim: 1.5, c: '#f59e0b', eff: 'Stained teeth and bone damage (fluorosis)', fix: 'f', how: 'Fluoride cartridge (activated alumina) after the biosand stage' },
-  Pb: { n: 'Lead', u: 'mg/L', lim: 0.01, c: '#fb7185', eff: 'Harms brain development in children', fix: 'x', how: 'Our filter is not designed for lead. Find the cause and use another well.' },
-  N: { n: 'Nitrate', u: 'mg/L', lim: 45, c: '#84cc16', eff: 'Dangerous for babies (blue baby syndrome)', fix: 'x', how: 'Our filter does not remove nitrate. Keep fertiliser and toilets away from the well; use a safer source for babies.' },
-  EC: { n: 'Salinity', u: 'µS/cm', lim: 3000, c: '#38bdf8', eff: 'Salty taste, not fit to drink', fix: 'x', how: 'Salt is not removed by a gravity filter. Use rainwater, another source, or a community RO plant.' },
+  Pb: { n: 'Lead', u: 'mg/L', lim: 0.01, c: '#fb7185', eff: 'Harms brain development in children', fix: 'x', how: 'Our filter is not designed for lead. If a lab test confirms it, find the cause and use another well.' },
+  N: { n: 'Nitrate', u: 'mg/L', lim: 45, c: '#84cc16', eff: 'Dangerous for babies (blue baby syndrome)', fix: 'x', how: 'Our filter does not remove nitrate. If your test is high, keep fertiliser and toilets away from the well and use a safer source for babies.' },
+  EC: { n: 'Salinity', u: 'µS/cm', lim: 3000, c: '#38bdf8', eff: 'Salty taste, not fit to drink', fix: 'x', how: 'Salt is not removed by a gravity filter. If your TDS test is high, use rainwater, another source or a community RO plant.' },
   Fe: { n: 'Iron', u: 'mg/L', lim: 1.0, c: '#c2410c', eff: 'Brown water, metallic taste, stains', fix: 'a', how: 'Splash the water into the settling tank (stage 1) so iron turns to rust flakes and settles; biosand removes much of the rest.' },
   Mn: { n: 'Manganese', u: 'mg/L', lim: 0.3, c: '#a8a29e', eff: 'Black stains and bad taste; harmful at high levels', fix: 'a', how: 'Aerate and settle in stage 1; biosand removes part of it. Test again after the filter.' },
-  Zn: { n: 'Zinc', u: 'mg/L', lim: 15, c: '#94a3b8', eff: 'Bitter taste and stomach upset', fix: 'x', how: 'Find the cause (often old galvanised pipes) and use another source.' },
+  Zn: { n: 'Zinc', u: 'mg/L', lim: 15, c: '#94a3b8', eff: 'Bitter taste and stomach upset', fix: 'x', how: 'If a lab test confirms it, find the cause (often old galvanised pipes) and use another source.' },
 };
 const WM_KIT = { As: 'Arsenic kit', U: 'Lab test for uranium', F: 'Fluoride kit', Pb: 'Lab test for lead', N: 'Nitrate strip', EC: 'TDS meter', Fe: 'Iron kit', Mn: 'Lab test for manganese', Zn: 'Lab test for zinc' };
 /* ---------- index the wells once ---------- */
@@ -3155,7 +3206,8 @@ const xLim = (p, v) => { const r = v / WM_INFO[p].lim; return r >= 1.95 ? `${r.t
 
 /* ---------- state ---------- */
 const WM = { eng: null, kind: '', lat: 22.6, lon: 82.4, z: 4.6, pin: null, layers: new Set(WM_P), gcode: null, gfail: '', note: '', last_html: '', cache: new Map(), lastReq: 0, seq: 0, pickSeq: 0 };
-function wmGoogleKey() { const m = document.querySelector('meta[name="jaltwin-google-maps-key"]'); return ((m && m.content) || (S.settings && S.settings.gmapsKey) || '').trim(); }
+const wmKeyOk = (k) => /^AIza[0-9A-Za-z_-]{30,}$/.test(String(k || '').trim());
+function wmGoogleKey() { const m = document.querySelector('meta[name="jaltwin-google-maps-key"]'), a = m && m.content.trim(), b = S.settings && String(S.settings.gmapsKey || '').trim(); return wmKeyOk(a) ? a : wmKeyOk(b) ? b : ''; } // a wrong or placeholder key is ignored
 const wmVisible = () => WELLS.filter(w => w.m.some(([p]) => WM.layers.has(p)));
 const wmColor = (w) => { const p = w.m.map(x => x[0]).filter(p => WM.layers.has(p)).sort((a, b) => WM_P.indexOf(a) - WM_P.indexOf(b))[0] || w.top; return WM_INFO[p].c; };
 
@@ -3176,7 +3228,7 @@ function gmLoad(key) {
   gmPromise.catch(() => { gmPromise = null; });
   return gmPromise;
 }
-window.gm_authFailure = () => { WM.gfail = 'The Google Maps key was refused (check that Maps JavaScript API is enabled, billing is on, and this website is allowed for the key).'; if (WM.kind === 'google') wmStart(true); };
+window.gm_authFailure = () => { WM.gfail = 'Google refused the Maps key (check that it is copied correctly, that Maps JavaScript API is on, and that this website is allowed for the key).'; if (WM.kind === 'google') wmStart(true); };
 function gmEngine(el) {
   const L = THEME === 'light';
   const map = new google.maps.Map(el, { center: { lat: WM.lat, lng: WM.lon }, zoom: Math.round(WM.z), minZoom: 4, mapTypeId: 'roadmap', styles: L ? null : GM_DARK, backgroundColor: L ? '#f3f1ec' : '#1b1d25', mapTypeControl: true, mapTypeControlOptions: { mapTypeIds: ['roadmap', 'satellite', 'hybrid', 'terrain'], position: google.maps.ControlPosition.TOP_LEFT }, streetViewControl: false, fullscreenControl: true, gestureHandling: 'greedy', clickableIcons: false });
@@ -3345,6 +3397,7 @@ function wmPlan(hz, near) {
   return { stages, tests: [...new Set(tests)], limits };
 }
 function wmPanel(pl) {
+  WM.curPl = pl;
   const near = pl.how === 'state' ? [] : wmNear(pl.lat, pl.lon, 30), S1 = WM_STAT[pl.state], D = pl.district ? wmDistrict(pl.state, pl.district) : null;
   const hz = new Set(); near.forEach(x => x.w.m.forEach(([p]) => hz.add(p))); if (D) Object.keys(D.p).forEach(p => hz.add(p)); if (pl.how === 'state' && S1) Object.keys(S1.p).forEach(p => hz.add(p));
   const plan = wmPlan(hz, near);
@@ -3365,7 +3418,7 @@ function wmPanel(pl) {
     <div class="wm-stages">${plan.stages.map(st => `<div class="wm-st ${st.on ? 'on' : 'off'}"><span class="n">${st.n}</span><div><b>${st.t}</b>${st.why ? `<small>${st.why}</small>` : ''}</div><span class="tag">${st.on ? (st.n === '4' ? 'If test fails' : 'Needed') : 'Skip'}</span></div>`).join('')}</div>
     ${plan.limits.length ? `<div class="wm-lim">${plan.limits.map(l => `<p>${ICON.info}<span>${l}</span></p>`).join('')}</div>` : ''}
     <div class="wm-h">Test these first</div><div class="wm-tests">${plan.tests.map(t => `<span>${t}</span>`).join('')}</div>
-    <div class="wm-cta"><button class="btn primary" data-act="wm-use" data-s="${esc(pl.state)}" data-l="${esc(pl.how === 'state' ? '' : title)}" data-hz="${[...hz].join(',')}">${ICON.check}Use for my station</button><a class="btn" href="#/testing">${ICON.testing}Log a test</a></div>
+    <div class="wm-cta"><button class="btn primary" data-act="wm-use" data-s="${esc(pl.state)}" data-l="${esc(pl.how === 'state' ? '' : title)}" data-hz="${[...hz].join(',')}">${ICON.check}Use for my station</button><button class="btn" data-act="wm-plan">${ICON.down}Village plan</button><a class="btn" href="#/testing">${ICON.testing}Log a test</a></div>
     ${wmSrc()}`;
 }
 function pgWaterMap() {
@@ -3404,6 +3457,161 @@ document.addEventListener('click', (e) => {
   }
 });
 
+/* ============ COST CALCULATOR · VILLAGE PLAN · PASSPORT LANGUAGES ============ */
+
+/* ---------- 1. Cost model ----------
+   Prices are approximate online prices checked in Nov 2026 (IndiaMART, GeM, India Water Portal) or clearly
+   marked as estimates. They are defaults only: every price and quantity can be edited on the page. */
+const COST_DEF = {
+  families: 20, persons: 5, lpcd: 5, unitLpd: 200, years: 5, canPrice: 10, canL: 20, operator: 1000,
+  items: [
+    { k: 'settle', n: 'Settling drum 100 L with lid and tap (stage 1)', q: 1, p: 600, b: 'online' },
+    { k: 'cloth', n: 'Cotton cloth strainer', q: 1, p: 50, b: 'estimate' },
+    { k: 'drum', n: 'Biosand drum 200 L, food-grade HDPE (stage 2)', q: 1, p: 1000, b: 'online' },
+    { k: 'media', n: 'Washed fine sand, coarse sand and gravel', q: 1, p: 400, b: 'estimate' },
+    { k: 'fit', n: 'Diffuser plate, outlet pipe and fittings', q: 1, p: 500, b: 'estimate' },
+    { k: 'chl', n: 'Chlorine tank 100 L with lid and tap (stage 3)', q: 1, p: 600, b: 'online' },
+    { k: 'store', n: 'Covered storage drum 200 L with tap (stage 5)', q: 1, p: 1000, b: 'online' },
+    { k: 'stand', n: 'Stand or brick platform', q: 1, p: 800, b: 'estimate' },
+    { k: 'alum', n: 'Activated alumina for fluoride, 10 kg (stage 4)', q: 1, p: 1250, b: 'online', need: 'F' },
+    { k: 'asmed', n: 'Iron-based arsenic media with housing (stage 4)', q: 1, p: 1500, b: 'estimate', need: 'As' },
+    { k: 'ckit', n: 'Free-chlorine test kit', q: 1, p: 350, b: 'online', per: 'station' },
+    { k: 'fkit', n: 'Fluoride test kit', q: 1, p: 1220, b: 'online', per: 'station', need: 'F' },
+    { k: 'akit', n: 'Arsenic test kit (100 tests)', q: 1, p: 2500, b: 'online', per: 'station', need: 'As' },
+    { k: 'qr', n: 'QR sticker, printed and laminated', q: 1, p: 20, b: 'estimate', per: 'station' },
+  ],
+  monthly: [
+    { k: 'h2s', n: 'H2S germ test vials (one a week per filter line)', q: 4, p: 15, b: 'online' },
+    { k: 'bleach', n: 'Bleaching powder for chlorine dosing', q: 1, p: 30, b: 'online', per: 'station' },
+    { k: 'cloth2', n: 'Replacement cloth', q: 1, p: 20, b: 'estimate' },
+    { k: 'media2', n: 'Cartridge media refill (six-monthly, monthly share)', q: 1, p: 210, b: 'estimate', need: 'FAs' },
+  ],
+};
+function costCfg() {
+  const s = (S.settings.cost = S.settings.cost || {});
+  const c = JSON.parse(JSON.stringify(COST_DEF));
+  ['families', 'persons', 'lpcd', 'unitLpd', 'years', 'canPrice', 'canL', 'operator'].forEach(k => { if (s[k] != null && !isNaN(+s[k])) c[k] = +s[k]; });
+  [...c.items, ...c.monthly].forEach(it => { const o = s.p && s.p[it.k]; if (o) { if (o.p != null) it.p = +o.p; if (o.q != null) it.q = +o.q; } });
+  return c;
+}
+function costHz() { const src = S.station.source; return new Set(src === 'fluoride' ? ['F'] : src === 'arsenic' ? ['As'] : []); }
+const needOk = (it, hz) => !it.need || (it.need === 'FAs' ? hz.has('F') || hz.has('As') : hz.has(it.need));
+function costCalc(c, hz) {
+  const dailyL = c.families * c.persons * c.lpcd, lines = Math.max(1, Math.ceil(dailyL / Math.max(20, c.unitLpd)));
+  const rows = c.items.filter(it => needOk(it, hz)).map(it => ({ ...it, mult: it.per === 'station' ? 1 : lines })).map(it => ({ ...it, total: it.q * it.p * it.mult }));
+  const mrows = c.monthly.filter(it => needOk(it, hz)).map(it => ({ ...it, mult: it.per === 'station' ? 1 : lines })).map(it => ({ ...it, total: it.q * it.p * it.mult }));
+  const setup = rows.reduce((a, r) => a + r.total, 0), running = mrows.reduce((a, r) => a + r.total, 0) + c.operator;
+  const setupM = setup / Math.max(1, c.years * 12), month = setupM + running;
+  const perFam = month / Math.max(1, c.families), perFamNoOp = (month - c.operator) / Math.max(1, c.families);
+  const canFam = c.persons * c.lpcd * 30 / c.canL * c.canPrice, perL = month / Math.max(1, dailyL * 30);
+  return { dailyL, lines, rows, mrows, setup, running, setupM, month, perFam, perFamNoOp, canFam, perL };
+}
+const inr = (v) => '₹' + Math.round(v).toLocaleString('en-IN');
+function costResults(r, c) {
+  const max = Math.max(r.canFam, r.perFam, 1);
+  return `<div class="cc-big"><div><span>Cost per family</span><b>${inr(r.perFam)}</b><em>per month</em></div><div><span>Without operator pay</span><b>${inr(r.perFamNoOp)}</b><em>per month</em></div></div>
+    <div class="cc-kv"><div><span>Water needed</span><b>${r.dailyL.toLocaleString('en-IN')} L/day</b></div><div><span>Filter lines needed</span><b>${r.lines}</b></div><div><span>One-time setup</span><b>${inr(r.setup)}</b></div><div><span>Running cost</span><b>${inr(r.running)}/month</b></div><div><span>Setup spread over ${c.years} years</span><b>${inr(r.setupM)}/month</b></div><div><span>Cost per litre</span><b>₹${r.perL.toFixed(2)}</b></div></div>
+    <div class="cc-h">Compared with buying RO can water</div>
+    <div class="cc-cmp"><div><span>JalTwin filter</span><i><b style="width:${(r.perFam / max * 100).toFixed(1)}%"></b></i><em>${inr(r.perFam)}</em></div><div><span>RO cans at ${inr(c.canPrice)} / ${c.canL} L</span><i><b class="can" style="width:${(r.canFam / max * 100).toFixed(1)}%"></b></i><em>${inr(r.canFam)}</em></div></div>
+    <p class="note" style="margin-top:8px">${r.canFam > r.perFam ? `A family saves about <b>${inr(r.canFam - r.perFam)} a month</b> (${inr((r.canFam - r.perFam) * 12)} a year) compared with buying cans for drinking and cooking water.` : 'With these numbers the filter costs more than cans. Try more families per station or check the prices.'}</p>`;
+}
+function costTable(c, hz, r) {
+  const row = (it, grp) => `<tr><td>${esc(it.n)}${it.need ? ` <span class="cc-tag">${it.need === 'FAs' ? 'if F/As' : 'if ' + (it.need === 'F' ? 'fluoride' : 'arsenic')}</span>` : ''}<small class="cc-b ${it.b}">${it.b === 'online' ? 'online price' : 'estimate'}${it.per === 'station' ? ' · per station' : ' · per filter line'}</small></td><td><input type="number" min="0" step="1" data-cc="${grp}.${it.k}.q" value="${it.q}" aria-label="Quantity"></td><td><input type="number" min="0" step="10" data-cc="${grp}.${it.k}.p" value="${it.p}" aria-label="Price in rupees"></td></tr>`;
+  return `<table class="cc-tbl"><thead><tr><th>One-time parts</th><th>Qty</th><th>₹ each</th></tr></thead><tbody>${c.items.filter(it => needOk(it, hz)).map(it => row(it, 'i')).join('')}</tbody>
+    <thead><tr><th>Monthly running</th><th>Qty</th><th>₹ each</th></tr></thead><tbody>${c.monthly.filter(it => needOk(it, hz)).map(it => row(it, 'm')).join('')}</tbody></table>`;
+}
+function costInputs(c) {
+  const f = (k, l, step = 1, suf = '') => `<div class="field"><label for="cc-${k}">${l}</label><div class="cc-in"><input id="cc-${k}" type="number" min="0" step="${step}" data-cc="${k}" value="${c[k]}">${suf ? `<span>${suf}</span>` : ''}</div></div>`;
+  return `<div class="cc-grid">${f('families', 'Families served')}${f('persons', 'People per family')}${f('lpcd', 'Drinking + cooking water', 1, 'L / person / day')}${f('unitLpd', 'Water one filter line gives', 10, 'L / day')}${f('operator', 'Operator pay', 100, '₹ / month')}${f('years', 'Spread setup cost over', 1, 'years')}${f('canPrice', 'RO can price', 1, '₹')}${f('canL', 'Can size', 1, 'L')}</div>`;
+}
+function pgCost() {
+  const c = costCfg(), hz = costHz(), r = costCalc(c, hz);
+  return `<div class="grid cc-wrap" style="align-items:start">
+    <div class="card"><div class="head-row"><h3>Inputs</h3><button class="btn sm ghost" data-act="cc-reset">Reset prices</button></div>
+      <p class="note" style="margin:4px 0 12px">Water source for this station: <b>${esc(SOURCES[S.station.source].name)}</b>${hz.size ? ` (stage 4 cartridge included)` : ''}. Change it in Settings.</p>
+      ${costInputs(c)}
+      <div class="cc-h" style="margin-top:18px">Parts and prices <span class="note">(edit any number)</span></div>
+      <div id="ccTable">${costTable(c, hz, r)}</div>
+      <p class="note" style="margin-top:10px;font-size:12.5px">Online prices are approximate figures checked in Nov 2026 on IndiaMART, GeM and India Water Portal. Items marked <i>estimate</i> need a local quote. RO can price: ₹10 per 20 L is the BWSSB standard rate at Bengaluru RO plants.</p>
+    </div>
+    <div class="card cc-res" id="ccRes">${costResults(r, c)}</div>
+  </div>`;
+}
+let ccT = 0;
+function ccUpdate(el) {
+  const s = (S.settings.cost = S.settings.cost || {}); const k = el.dataset.cc, v = +el.value;
+  if (isNaN(v) || v < 0) return;
+  if (k.includes('.')) { const [, key, f] = k.split('.'); s.p = s.p || {}; s.p[key] = s.p[key] || {}; s.p[key][f] = v; } else s[k] = v;
+  const c = costCfg(), hz = CUR.page === 'plan' && WM.curPl ? planHz() : costHz(), r = costCalc(c, hz);
+  const box = $('#ccRes'); if (box) box.innerHTML = CUR.page === 'plan' ? planCost(r, c) : costResults(r, c);
+  clearTimeout(ccT); ccT = setTimeout(save, 400);
+}
+document.addEventListener('input', (e) => { const t = e.target.closest('[data-cc]'); if (t) ccUpdate(t); });
+
+/* ---------- 2. Village plan (from the Water Map) ---------- */
+function planData() {
+  const pl = WM.curPl; if (!pl) return null;
+  const near = pl.how === 'state' ? [] : wmNear(pl.lat, pl.lon, 30), D = pl.district ? wmDistrict(pl.state, pl.district) : null, S1 = WM_STAT[pl.state];
+  const hz = new Set(); near.forEach(x => x.w.m.forEach(([p]) => hz.add(p))); if (D) Object.keys(D.p).forEach(p => hz.add(p)); if (pl.how === 'state' && S1) Object.keys(S1.p).forEach(p => hz.add(p));
+  return { pl, near, D, S1, hz };
+}
+function planHz() { const d = planData(); return d ? d.hz : new Set(); }
+function planCost(r, c) {
+  return `<div class="cc-big"><div><span>Setup (one time)</span><b>${inr(r.setup)}</b><em>${r.lines} filter line${r.lines > 1 ? 's' : ''}</em></div><div><span>Per family</span><b>${inr(r.perFam)}</b><em>per month</em></div><div><span>RO cans instead</span><b>${inr(r.canFam)}</b><em>per family / month</em></div></div>
+  <p class="note" style="margin-top:8px">For ${c.families} families × ${c.persons} people × ${c.lpcd} L a day = ${r.dailyL.toLocaleString('en-IN')} L/day. Running cost ${inr(r.running)} a month including ${inr(c.operator)} operator pay. Prices from the Cost Calculator.</p>`;
+}
+function pgPlan() {
+  const d = planData();
+  if (!d) return `<div class="card" style="max-width:640px"><h3>No place chosen yet</h3><p class="note" style="margin:8px 0 14px">Open the Water Map, click a village or search a place, then press <b>Village plan</b>.</p><a class="btn primary" href="#/watermap">${ICON.watermap}Open Water Map</a></div>`;
+  const { pl, near, D, S1, hz } = d, c = costCfg(), r = costCalc(c, hz), plan = wmPlan(hz, near);
+  const title = pl.how === 'well' ? pl.town : pl.how === 'state' ? pl.state : [pl.town, pl.district].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'Selected point';
+  const url = publicUrl();
+  const sev = WM_P.filter(p => hz.has(p));
+  const daily = ['Pour settled water into the biosand filter (keep the sand wet every day)', 'Dose chlorine by the chart and wait 30 minutes', 'Keep all lids closed; take water only from the taps'];
+  const weekly = ['H2S germ test on treated water; log it in JalTwin', 'Wash the cotton cloth; empty sludge from the settling drum', 'Wash the storage tank'];
+  const monthly = ['Check the filter fill-rate; clean the biosand top (swirl and dump) if slow', 'Check free chlorine with the test kit', hz.has('F') || hz.has('As') ? 'Lab test for fluoride / arsenic after the cartridge; refill media every 6 months' : 'Re-test the source every season'];
+  return `<div class="plan no-print-bg">
+    <div class="plan-bar no-print"><a class="btn" href="#/watermap">← Back to map</a><button class="btn primary" data-act="plan-print">${ICON.down}Print / save as PDF</button></div>
+    <article class="plan-sheet">
+      <header class="plan-head"><div><div class="plan-k">${APP.name} · Village water plan</div><h2>${esc(title)}</h2><div class="note">${esc(pl.how === 'well' ? `${pl.district}, ${pl.state}` : pl.state)}${pl.how !== 'state' ? ` · ${pl.lat.toFixed(4)}°N, ${pl.lon.toFixed(4)}°E` : ''} · prepared ${fmtDate(new Date().toISOString())}</div></div>
+        ${url ? `<div class="plan-qr">${qrSVG(url, 110).replace('id="qrsvg"', '')}<small>Water Passport</small></div>` : ''}</header>
+      <section><h4>1. Water problems found nearby</h4>
+        ${near.length ? `<table class="plan-tbl"><thead><tr><th>Government test well</th><th>Distance</th><th>What failed (2024 test)</th></tr></thead><tbody>${near.slice(0, 6).map(({ w, d }) => `<tr><td><b>${esc(w.loc)}</b><br><small>${esc(w.dist)}</small></td><td>${d < .05 ? 'here' : d.toFixed(1) + ' km'}</td><td>${w.m.map(([p, v]) => `${WM_INFO[p].n} ${wmFmtV(p, v)}`).join(', ')}</td></tr>`).join('')}</tbody></table>${near.length > 6 ? `<p class="note">+ ${near.length - 6} more failed wells within 30 km.</p>` : ''}`
+          : `<p>No failed government test wells within 30 km. CGWB tests only a few wells per district, so the source must still be tested.</p>`}
+        ${D ? `<p class="note">In ${esc(D.name)} district: ${WM_P.filter(p => D.p[p]).map(p => `${WM_INFO[p].n} at ${D.p[p].n} well${D.p[p].n > 1 ? 's' : ''}`).join(', ')}.</p>` : ''}
+        ${S1 ? `<p class="note">Across ${esc(pl.state)}: ${S1.wells} failed wells in the 2024 testing.</p>` : ''}
+        ${sev.length ? `<div class="plan-chips">${sev.map(p => `<span style="--c:${WM_INFO[p].c}"><b>${WM_INFO[p].n}</b> – ${WM_INFO[p].eff.toLowerCase()}</span>`).join('')}</div>` : ''}</section>
+      <section><h4>2. Filter set-up</h4><ol class="plan-stages">${plan.stages.map(s => `<li class="${s.on ? '' : 'off'}"><b>Stage ${s.n}: ${s.t}</b> – ${s.on ? (s.n === '4' ? 'fit only if the village test fails' : 'needed') : 'not needed unless a local test shows it'}${s.why && s.on ? `<br><small>${s.why}</small>` : ''}</li>`).join('')}</ol>
+        ${plan.limits.length ? `<div class="plan-warn">${plan.limits.map(l => `<p>${l}</p>`).join('')}</div>` : ''}</section>
+      <section><h4>3. Tests to do first</h4><p>${plan.tests.join(' · ')}</p><p class="note">Test the actual source before building. The result decides whether stage 4 is fitted.</p></section>
+      <section><h4>4. Cost</h4><div class="plan-fam no-print"><label for="cc-families">Families served</label><input id="cc-families" type="number" min="1" step="1" data-cc="families" value="${c.families}"></div><div id="ccRes">${planCost(r, c)}</div></section>
+      <section><h4>5. Operator checklist</h4><div class="plan-cols"><div><b>Every day</b><ul>${daily.map(x => `<li>${x}</li>`).join('')}</ul></div><div><b>Every week</b><ul>${weekly.map(x => `<li>${x}</li>`).join('')}</ul></div><div><b>Every month</b><ul>${monthly.map(x => `<li>${x}</li>`).join('')}</ul></div></div></section>
+      <footer class="plan-foot">Water data: CGWB Annual Ground Water Quality Report 2025, Annexures (wells sampled before the 2024 monsoon); only wells above a limit are listed. Prices: approximate, see the Cost Calculator. Generated by ${APP.name}.</footer>
+    </article></div>`;
+}
+
+/* ---------- 3. Water Passport in English, Hindi and Kannada ---------- */
+let PPL = (() => { try { const v = localStorage.getItem('jt-lang'); return ['en', 'hi', 'kn'].includes(v) ? v : 'en'; } catch (e) { return 'en'; } })();
+const PP_T = {
+  en: { title: 'Water Passport', demo: 'Demonstration page. Results below are sample records, not real tests.', noTest: 'No germ test yet', noTestS: 'This station has not recorded a germ test.', pass: 'Last germ test passed', passS: 'H2S strip · treated water', fail: 'Last germ test failed', failS: 'Do not drink until re-tested', overdue: 'Test overdue', lab: 'Lab results', F: 'Fluoride', As: 'Arsenic', noLab: 'No lab test recorded yet for fluoride or arsenic.', live: 'Live sensor readings', turb: 'Clarity (turbidity)', tds: 'Dissolved salts (TDS)', tank: 'Tank level', sens: 'Sensors cannot detect germs, fluoride or arsenic.', care: 'Care and testing', lastM: 'Last maintenance', work: 'Work done', nextT: 'Next germ test due', asap: 'As soon as possible', station: 'This station', source: 'Water source', treat: 'Treatment', since: 'Running since', loc: 'Location', why: 'Why this QR code?', whyT: 'This sticker is on the filter so anyone can check when the water was last tested and when the filter was cleaned. It shows the records kept by the operator. It does not test the water by itself.', report: 'Report a problem with this water', thanks: 'Thank you. The operator has been notified (demo).', 'Running normally': 'Running normally', 'Maintenance due': 'Maintenance due', 'Attention needed': 'Attention needed', 'Running, with a notice': 'Running, with a notice', 'No hardware connected': 'No hardware connected' },
+  hi: { title: 'जल पासपोर्ट', demo: 'यह डेमो पेज है। नीचे दिए नतीजे नमूना रिकॉर्ड हैं, असली जाँच नहीं।', noTest: 'अभी तक कीटाणु जाँच नहीं हुई', noTestS: 'इस केंद्र पर अभी तक कोई कीटाणु जाँच दर्ज नहीं हुई है।', pass: 'पिछली कीटाणु जाँच में पानी सुरक्षित पाया गया', passS: 'H2S स्ट्रिप · साफ़ किया गया पानी', fail: 'पिछली कीटाणु जाँच में पानी असुरक्षित पाया गया', failS: 'दोबारा जाँच होने तक यह पानी न पिएँ', overdue: 'जाँच का समय निकल गया है', lab: 'प्रयोगशाला के नतीजे', F: 'फ्लोराइड', As: 'आर्सेनिक', noLab: 'फ्लोराइड या आर्सेनिक की प्रयोगशाला जाँच अभी दर्ज नहीं है।', live: 'सेंसर की ताज़ा रीडिंग', turb: 'साफ़पन (गंदलापन)', tds: 'घुले हुए लवण (TDS)', tank: 'टंकी में पानी', sens: 'सेंसर कीटाणु, फ्लोराइड या आर्सेनिक नहीं पकड़ सकते।', care: 'देखभाल और जाँच', lastM: 'पिछली देखभाल', work: 'क्या काम हुआ', nextT: 'अगली कीटाणु जाँच', asap: 'जल्द से जल्द', station: 'यह केंद्र', source: 'पानी का स्रोत', treat: 'सफ़ाई के चरण', since: 'कब से चालू', loc: 'स्थान', why: 'यह QR कोड क्यों?', whyT: 'यह स्टिकर फ़िल्टर पर लगा है ताकि कोई भी देख सके कि पानी की आख़िरी जाँच कब हुई और फ़िल्टर कब साफ़ हुआ। इसमें संचालक के रखे रिकॉर्ड दिखते हैं। यह खुद पानी की जाँच नहीं करता।', report: 'इस पानी की कोई समस्या बताएँ', thanks: 'धन्यवाद। संचालक को सूचना भेज दी गई है (डेमो)।', 'Running normally': 'सामान्य रूप से चालू', 'Maintenance due': 'देखभाल का समय', 'Attention needed': 'तुरंत ध्यान दें', 'Running, with a notice': 'चालू, एक सूचना के साथ', 'No hardware connected': 'कोई उपकरण जुड़ा नहीं' },
+  kn: { title: 'ನೀರಿನ ಪಾಸ್‌ಪೋರ್ಟ್', demo: 'ಇದು ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಪುಟ. ಕೆಳಗಿನ ಫಲಿತಾಂಶಗಳು ಮಾದರಿ ದಾಖಲೆಗಳು, ನಿಜವಾದ ಪರೀಕ್ಷೆಗಳಲ್ಲ.', noTest: 'ಇನ್ನೂ ಕ್ರಿಮಿ ಪರೀಕ್ಷೆ ಆಗಿಲ್ಲ', noTestS: 'ಈ ಕೇಂದ್ರದಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಕ್ರಿಮಿ ಪರೀಕ್ಷೆ ದಾಖಲಾಗಿಲ್ಲ.', pass: 'ಕೊನೆಯ ಕ್ರಿಮಿ ಪರೀಕ್ಷೆಯಲ್ಲಿ ನೀರು ಸುರಕ್ಷಿತ', passS: 'H2S ಪಟ್ಟಿ · ಶುದ್ಧೀಕರಿಸಿದ ನೀರು', fail: 'ಕೊನೆಯ ಕ್ರಿಮಿ ಪರೀಕ್ಷೆಯಲ್ಲಿ ನೀರು ಅಸುರಕ್ಷಿತ', failS: 'ಮರುಪರೀಕ್ಷೆ ಆಗುವವರೆಗೆ ಈ ನೀರನ್ನು ಕುಡಿಯಬೇಡಿ', overdue: 'ಪರೀಕ್ಷೆಯ ಸಮಯ ಮೀರಿದೆ', lab: 'ಪ್ರಯೋಗಾಲಯದ ಫಲಿತಾಂಶಗಳು', F: 'ಫ್ಲೋರೈಡ್', As: 'ಆರ್ಸೆನಿಕ್', noLab: 'ಫ್ಲೋರೈಡ್ ಅಥವಾ ಆರ್ಸೆನಿಕ್‌ಗೆ ಪ್ರಯೋಗಾಲಯ ಪರೀಕ್ಷೆ ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ.', live: 'ಸೆನ್ಸಾರ್‌ನ ಈಗಿನ ಮಾಹಿತಿ', turb: 'ಸ್ಪಷ್ಟತೆ (ಕಲಕು)', tds: 'ಕರಗಿದ ಲವಣಗಳು (TDS)', tank: 'ಟ್ಯಾಂಕ್‌ನಲ್ಲಿ ನೀರು', sens: 'ಸೆನ್ಸಾರ್‌ಗಳು ಕ್ರಿಮಿಗಳು, ಫ್ಲೋರೈಡ್ ಅಥವಾ ಆರ್ಸೆನಿಕ್ ಅನ್ನು ಪತ್ತೆ ಮಾಡಲಾರವು.', care: 'ನಿರ್ವಹಣೆ ಮತ್ತು ಪರೀಕ್ಷೆ', lastM: 'ಕೊನೆಯ ನಿರ್ವಹಣೆ', work: 'ಮಾಡಿದ ಕೆಲಸ', nextT: 'ಮುಂದಿನ ಕ್ರಿಮಿ ಪರೀಕ್ಷೆ', asap: 'ಆದಷ್ಟು ಬೇಗ', station: 'ಈ ಕೇಂದ್ರ', source: 'ನೀರಿನ ಮೂಲ', treat: 'ಶುದ್ಧೀಕರಣ ಹಂತಗಳು', since: 'ಆರಂಭವಾದ ದಿನಾಂಕ', loc: 'ಸ್ಥಳ', why: 'ಈ QR ಕೋಡ್ ಏಕೆ?', whyT: 'ಈ ಸ್ಟಿಕ್ಕರ್ ಫಿಲ್ಟರ್ ಮೇಲೆ ಇದೆ. ನೀರನ್ನು ಕೊನೆಯ ಬಾರಿ ಯಾವಾಗ ಪರೀಕ್ಷಿಸಲಾಯಿತು ಮತ್ತು ಫಿಲ್ಟರ್ ಅನ್ನು ಯಾವಾಗ ಸ್ವಚ್ಛಗೊಳಿಸಲಾಯಿತು ಎಂದು ಯಾರಾದರೂ ನೋಡಬಹುದು. ಇದು ನಿರ್ವಾಹಕರು ಇಟ್ಟ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ. ಇದು ತಾನಾಗಿ ನೀರನ್ನು ಪರೀಕ್ಷಿಸುವುದಿಲ್ಲ.', report: 'ಈ ನೀರಿನ ಸಮಸ್ಯೆಯನ್ನು ತಿಳಿಸಿ', thanks: 'ಧನ್ಯವಾದಗಳು. ನಿರ್ವಾಹಕರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ (ಡೆಮೊ).', 'Running normally': 'ಸಾಮಾನ್ಯವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ', 'Maintenance due': 'ನಿರ್ವಹಣೆ ಬಾಕಿ ಇದೆ', 'Attention needed': 'ತಕ್ಷಣ ಗಮನ ಬೇಕು', 'Running, with a notice': 'ಕೆಲಸ ಮಾಡುತ್ತಿದೆ, ಒಂದು ಸೂಚನೆ ಇದೆ', 'No hardware connected': 'ಯಾವುದೇ ಉಪಕರಣ ಸಂಪರ್ಕವಾಗಿಲ್ಲ' },
+};
+const PP_STEP = { hi: { 1: 'बैठाना + छानना', 2: 'बायोसैंड फ़िल्टर', 3: 'क्लोरीन से कीटाणुनाशन', 4: 'फ्लोराइड / आर्सेनिक फ़िल्टर', 5: 'ढका हुआ भंडारण' }, kn: { 1: 'ತಳಕ್ಕಿಳಿಸುವುದು + ಸೋಸುವುದು', 2: 'ಬಯೋಸ್ಯಾಂಡ್ ಫಿಲ್ಟರ್', 3: 'ಕ್ಲೋರಿನ್‌ನಿಂದ ಕ್ರಿಮಿನಾಶ', 4: 'ಫ್ಲೋರೈಡ್ / ಆರ್ಸೆನಿಕ್ ಫಿಲ್ಟರ್', 5: 'ಮುಚ್ಚಿದ ಸಂಗ್ರಹ' } };
+const PP_SRC = { hi: { well: 'साफ़ कुएँ का पानी', muddy: 'गंदला तालाब / नदी', fluoride: 'अधिक फ्लोराइड वाला भूजल', arsenic: 'आर्सेनिक वाला भूजल' }, kn: { well: 'ಸ್ವಚ್ಛ ಬಾವಿ ನೀರು', muddy: 'ಕೆಸರು ಕೆರೆ / ನದಿ', fluoride: 'ಹೆಚ್ಚು ಫ್ಲೋರೈಡ್ ಇರುವ ಅಂತರ್ಜಲ', arsenic: 'ಆರ್ಸೆನಿಕ್ ಇರುವ ಅಂತರ್ಜಲ' } };
+const pt = (k) => (PP_T[PPL] && PP_T[PPL][k]) || PP_T.en[k] || k;
+const ppDate = (iso) => { if (PPL === 'en') return fmtDate(iso); const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleDateString(PPL === 'hi' ? 'hi-IN' : 'kn-IN', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const ppStep = (s) => (PP_STEP[PPL] && PP_STEP[PPL][s.n]) || s.name;
+const ppSrc = () => (PP_SRC[PPL] && PP_SRC[PPL][S.station.source]) || SOURCES[S.station.source].name;
+const ppLangBar = () => `<div class="pp-lang" role="group" aria-label="Language">${[['en', 'English'], ['hi', 'हिंदी'], ['kn', 'ಕನ್ನಡ']].map(([k, l]) => `<button data-act="pplang" data-v="${k}" class="${PPL === k ? 'on' : ''}" aria-pressed="${PPL === k}" lang="${k}">${l}</button>`).join('')}</div>`;
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act;
+  if (a === 'pplang') { PPL = t.dataset.v; try { localStorage.setItem('jt-lang', PPL); } catch (err) { } const y = scrollY; render(); scrollTo(0, y); }
+  else if (a === 'wm-plan') { location.hash = '#/plan'; }
+  else if (a === 'plan-print') { if (framed()) { flash(t, 'Printing is blocked inside this preview. Open your live link (Vercel or GitHub Pages) and press this button again, or use Ctrl + P there.'); return; } try { window.print(); } catch (err) { flash(t, 'Use Ctrl + P (Cmd + P on Mac) to print or save as PDF.'); } }
+  else if (a === 'cc-reset') { if (S.settings.cost) delete S.settings.cost.p; save(); render(); }
+});
+
 /* ============ ICONS ============ */
 const ic = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -3413,6 +3621,7 @@ const ICON = {
   monitor: ic('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
   alerts: ic('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),
   testing: ic('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>'),
+  cost: ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 14h2M12 14h2M8 17h2M12 17h2"/>'),
   watermap: ic('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'),
   impact: ic('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'),
   passport: ic('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>'),
@@ -3427,7 +3636,7 @@ const LOGO = (s = 34) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40" ar
 
 const NAV = [
   ['overview', 'Overview'], ['monitor', 'Live Monitoring'], ['alerts', 'Smart Alerts'],
-  ['testing', 'Water Testing'], ['watermap', 'Water Map'], ['impact', 'Village Impact'], ['passport', 'Water Passport'], ['settings', 'Settings'],
+  ['testing', 'Water Testing'], ['watermap', 'Water Map'], ['cost', 'Cost Calculator'], ['impact', 'Village Impact'], ['passport', 'Water Passport'], ['settings', 'Settings'],
 ];
 
 /* ============ STATUS ============ */
@@ -3733,21 +3942,21 @@ function passportBody() {
   const next = bac ? new Date(new Date(bac.date).getTime() + 7 * 86400000) : null;
   const overdue = !bac || Date.now() - new Date(bac.date) > 30 * 86400000;
   const st = stationStatus();
-  const big = !bac ? { c: 'var(--muted)', t: 'No germ test yet', s: 'This station has not recorded a germ test.' } : bac.values.bacteria === 'negative' ? { c: 'var(--good)', t: 'Last germ test passed', s: `H2S strip · treated water · ${fmtDate(bac.date)}` } : { c: 'var(--bad)', t: 'Last germ test failed', s: `Do not drink until re-tested · ${fmtDate(bac.date)}` };
-  return `<div class="pp">
-    <div class="pp-head"><div class="t">${LOGO(26).replace('#0B5D73', '#fff')}Water Passport</div><div class="s">${esc(S.station.name)} · <span class="mono" id="stid">${esc(S.station.id)}</span></div><div class="s">${esc(S.station.site)}, ${esc(S.station.village)}</div></div>
+  const big = !bac ? { c: 'var(--muted)', t: pt('noTest'), s: pt('noTestS') } : bac.values.bacteria === 'negative' ? { c: 'var(--good)', t: pt('pass'), s: `${pt('passS')} · ${ppDate(bac.date)}` } : { c: 'var(--bad)', t: pt('fail'), s: `${pt('failS')} · ${ppDate(bac.date)}` };
+  return `<div class="pp" lang="${PPL}">
+    <div class="pp-head"><div class="t">${LOGO(26).replace('#0B5D73', '#fff')}${pt('title')}</div><div class="s">${esc(S.station.name)} · <span class="mono" id="stid">${esc(S.station.id)}</span></div><div class="s">${esc(S.station.site)}, ${esc(S.station.village)}</div>${ppLangBar()}</div>
     <div class="pp-body">
-      ${R.mode === 'sim' || bac?.demo ? '<div class="ribbon" style="font-size:12.5px">Demonstration page. Results below are sample records, not real tests.</div>' : ''}
-      <div class="card" style="border-left:5px solid ${big.c}"><div style="font-family:var(--f-head);font-size:21px;font-weight:700;color:${big.c}">${overdue && bac ? 'Test overdue' : big.t}</div><div class="note" style="margin-top:4px">${big.s}</div><div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${bac ? testTag(bac) : ''}<span class="pill ${st.cls}" style="font-size:12px">${st.text}</span></div></div>
-      <div class="card"><div style="font-weight:600;margin-bottom:4px">Lab results</div>${labF ? `${labF.values.fluoride != null ? `<div class="kv"><span>Fluoride</span><b>${labF.values.fluoride} mg/L</b></div>` : ''}${labF.values.arsenic != null ? `<div class="kv"><span>Arsenic</span><b>${labF.values.arsenic} mg/L</b></div>` : ''}<div class="note" style="font-size:12.5px">${esc(labF.lab || 'Laboratory')} · ${fmtDate(labF.date)}</div>` : '<div class="note">No lab test recorded yet for fluoride or arsenic.</div>'}</div>
-      <div class="card"><div class="head-row"><div style="font-weight:600">Live sensor readings</div>${readingTag()}</div>
-        <div class="kv"><span>Clarity (turbidity)</span><b class="mono">${r.turbOut != null ? r.turbOut.toFixed(1) + ' NTU' : '—'}</b></div><div class="kv"><span>Dissolved salts (TDS)</span><b class="mono">${r.tds != null ? Math.round(r.tds) + ' mg/L' : '—'}</b></div><div class="kv"><span>Tank level</span><b class="mono">${r.tank != null ? Math.round(r.tank) + '%' : '—'}</b></div>
-        <div class="note" style="font-size:12.5px;margin-top:4px">Sensors cannot detect germs, fluoride or arsenic. ${r.t ? 'Updated ' + ago(r.t) + '.' : ''}</div></div>
-      <div class="card"><div style="font-weight:600;margin-bottom:4px">Care and testing</div><div class="kv"><span>Last maintenance</span><b>${lastM ? fmtDate(lastM.date) : '—'}</b></div><div class="kv"><span>Work done</span><b style="text-align:right">${lastM ? esc(lastM.type) : '—'}</b></div><div class="kv"><span>Next germ test due</span><b>${next ? fmtDate(next) : 'As soon as possible'}</b></div></div>
-      <div class="card"><div style="font-weight:600;margin-bottom:4px">This station</div><div class="kv"><span>Water source</span><b style="text-align:right">${esc(SOURCES[S.station.source].name)}</b></div><div class="kv"><span>Treatment</span><b style="text-align:right">${STEPS.filter(s => s.n && (s.n !== 4 || SOURCES[S.station.source].cart)).map(s => s.name).join(', ')}</b></div><div class="kv"><span>Running since</span><b>${fmtDate(S.station.since)}</b></div></div>
-      <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font-weight:600;align-self:flex-start">Location</div>${mapWidget(S.station.address, 'mapPP' + Math.random().toString(36).slice(2, 6))}</div>
-      <div class="card"><div style="font-weight:600;margin-bottom:4px">Why this QR code?</div><div class="note" style="font-size:13px">This sticker is on the filter so anyone can check when the water was last tested and when the filter was cleaned. It shows the records kept by the operator. It does not test the water by itself.</div></div>
-      <button class="btn primary" style="justify-content:center;width:100%" data-act="report">Report a problem with this water</button>
+      ${R.mode === 'sim' || bac?.demo ? `<div class="ribbon" style="font-size:12.5px">${pt('demo')}</div>` : ''}
+      <div class="card" style="border-left:5px solid ${big.c}"><div style="font-family:var(--f-head);font-size:21px;font-weight:700;color:${big.c}">${overdue && bac ? pt('overdue') : big.t}</div><div class="note" style="margin-top:4px">${big.s}</div><div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${bac ? testTag(bac) : ''}<span class="pill ${st.cls}" style="font-size:12px">${pt(st.text)}</span></div></div>
+      <div class="card"><div style="font-weight:600;margin-bottom:4px">${pt('lab')}</div>${labF ? `${labF.values.fluoride != null ? `<div class="kv"><span>${pt('F')}</span><b>${labF.values.fluoride} mg/L</b></div>` : ''}${labF.values.arsenic != null ? `<div class="kv"><span>${pt('As')}</span><b>${labF.values.arsenic} mg/L</b></div>` : ''}<div class="note" style="font-size:12.5px">${esc(labF.lab || 'Laboratory')} · ${ppDate(labF.date)}</div>` : `<div class="note">${pt('noLab')}</div>`}</div>
+      <div class="card"><div class="head-row"><div style="font-weight:600">${pt('live')}</div>${readingTag()}</div>
+        <div class="kv"><span>${pt('turb')}</span><b class="mono">${r.turbOut != null ? r.turbOut.toFixed(1) + ' NTU' : '—'}</b></div><div class="kv"><span>${pt('tds')}</span><b class="mono">${r.tds != null ? Math.round(r.tds) + ' mg/L' : '—'}</b></div><div class="kv"><span>${pt('tank')}</span><b class="mono">${r.tank != null ? Math.round(r.tank) + '%' : '—'}</b></div>
+        <div class="note" style="font-size:12.5px;margin-top:4px">${pt('sens')} ${r.t && PPL === 'en' ? 'Updated ' + ago(r.t) + '.' : ''}</div></div>
+      <div class="card"><div style="font-weight:600;margin-bottom:4px">${pt('care')}</div><div class="kv"><span>${pt('lastM')}</span><b>${lastM ? ppDate(lastM.date) : '—'}</b></div><div class="kv"><span>${pt('work')}</span><b style="text-align:right">${lastM ? esc(lastM.type) : '—'}</b></div><div class="kv"><span>${pt('nextT')}</span><b>${next ? ppDate(next.toISOString()) : pt('asap')}</b></div></div>
+      <div class="card"><div style="font-weight:600;margin-bottom:4px">${pt('station')}</div><div class="kv"><span>${pt('source')}</span><b style="text-align:right">${esc(ppSrc())}</b></div><div class="kv"><span>${pt('treat')}</span><b style="text-align:right">${STEPS.filter(s => s.n && (s.n !== 4 || SOURCES[S.station.source].cart)).map(ppStep).join(', ')}</b></div><div class="kv"><span>${pt('since')}</span><b>${ppDate(S.station.since)}</b></div></div>
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font-weight:600;align-self:flex-start">${pt('loc')}</div>${mapWidget(S.station.address, 'mapPP' + Math.random().toString(36).slice(2, 6))}</div>
+      <div class="card"><div style="font-weight:600;margin-bottom:4px">${pt('why')}</div><div class="note" style="font-size:13px">${pt('whyT')}</div></div>
+      <button class="btn primary" style="justify-content:center;width:100%" data-act="report">${pt('report')}</button>
     </div></div>`;
 }
 function pgPassport() {
@@ -3829,7 +4038,7 @@ function drawer(head, body) {
 function closeDrawer() { $$('.scrim,.drawer').forEach(e => e.remove()); }
 
 /* ============ ROUTER ============ */
-const TITLES = { welcome: 'Welcome', overview: 'Overview', deck: 'Presentation', monitor: 'Live Monitoring', alerts: 'Smart Alerts', testing: 'Water Testing', watermap: 'Water Map', impact: 'Village Impact', passport: 'Water Passport', settings: 'Settings' };
+const TITLES = { welcome: 'Welcome', overview: 'Overview', deck: 'Presentation', monitor: 'Live Monitoring', alerts: 'Smart Alerts', testing: 'Water Testing', watermap: 'Water Map', cost: 'Cost Calculator', plan: 'Village Plan', impact: 'Village Impact', passport: 'Water Passport', settings: 'Settings' };
 let CUR = { page: 'overview', id: null, sig: '' };
 function parse() {
   if (/^#passport$/i.test(location.hash)) return { page: 'p', id: S.station.id, q: new URLSearchParams() };
@@ -3849,7 +4058,7 @@ function render() {
   if (page === 'deck') { document.body.innerHTML = pgDeck(+id || 0) + '<div class="toasts" id="toasts" aria-live="polite"></div>'; deckInit(); CUR.sig = sig(); return; }
   if (page === 'p') { document.body.innerHTML = `<div style="max-width:480px;margin:0 auto">${passportBody()}</div>`; scrambleId(); return; }
   if (!TITLES[page]) { location.hash = '#/overview'; return; }
-  const body = { overview: pgOverview, monitor: pgMonitor, alerts: () => pgAlerts(id), testing: pgTesting, watermap: pgWaterMap, impact: pgImpact, passport: pgPassport, settings: pgSettings }[page]();
+  const body = { overview: pgOverview, monitor: pgMonitor, alerts: () => pgAlerts(id), testing: pgTesting, watermap: pgWaterMap, cost: pgCost, plan: pgPlan, impact: pgImpact, passport: pgPassport, settings: pgSettings }[page]();
   const oldT = $('#toasts');
   document.body.innerHTML = shell(page, TITLES[page], '', body) + '<div class="toasts" id="toasts" aria-live="polite"></div>';
   if (oldT && oldT.children.length) $('#toasts').replaceWith(oldT);
@@ -3942,7 +4151,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'savetest') saveTest();
   else if (a === 'print') { if (framed()) flash(t, 'Printing is blocked inside the Claude viewer. Open the downloaded file in Chrome to save the PDF.'); else window.print(); }
   else if (a === 'qrpng') { if (framed()) flash(t, 'Downloads are blocked inside the Claude viewer. Open the downloaded file in Chrome, or take a screenshot of the QR code.'); else downloadQR(); }
-  else if (a === 'report') { t.textContent = 'Thank you. The operator has been notified (demo).'; t.disabled = true; }
+  else if (a === 'report') { t.textContent = pt('thanks'); t.disabled = true; }
   else if (a === 'resetdata') { if (t.dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} S = load(); render(); } else { t.dataset.sure = 1; t.textContent = 'Click again to reset'; setTimeout(() => { if (t.isConnected) { delete t.dataset.sure; t.textContent = 'Reset demo data'; } }, 4000); } }
   else if (a === 'step') goStep(+t.dataset.n, false);
   else if (a === 'journey') startJourney();
