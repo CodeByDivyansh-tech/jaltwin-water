@@ -591,10 +591,10 @@ td{border-bottom-color:var(--line)}
 .wm-map:focus-visible{box-shadow:inset 0 0 0 3px var(--primary)}
 .wm-map.drag{cursor:grabbing}
 .wm-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.55}
-.wm-tiles{position:absolute;inset:0}
-.wm-tiles img{position:absolute;max-width:none;opacity:0;transition:opacity .35s;pointer-events:none}
+.wm-tiles{position:absolute;inset:0;overflow:hidden;contain:strict}
+.wm-tiles img{position:absolute;max-width:none;opacity:0;transition:opacity .35s;pointer-events:none;will-change:transform;backface-visibility:hidden}
 .wm-tiles img.in{opacity:1}
-:root[data-theme=dark] .wm-tiles img{filter:brightness(1.3) contrast(1.05)}
+:root[data-theme=dark] .wm-tiles{filter:brightness(1.3) contrast(1.05)}
 .wm-cv{position:absolute;left:0;top:0;pointer-events:none}
 .wm-pin{position:absolute;left:0;top:0;width:0;height:0;display:none;pointer-events:none;z-index:3}
 .wm-pin svg{position:absolute;left:-14px;top:-37px;width:28px;height:37px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));animation:wmdrop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -746,7 +746,8 @@ td{border-bottom-color:var(--line)}
 .nav a.on{background:transparent!important;box-shadow:none!important}
 .nav-ind{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:var(--primary-soft);pointer-events:none;transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .4s var(--ease),height .4s var(--ease)}
 :root[data-theme=dark] .nav-ind{box-shadow:inset 2px 0 0 var(--primary)}
-.nav-ind::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--water,#0891b2) 22%,transparent) 50%,transparent 70%);background-size:250% 100%;animation:indShine 3.2s ease-in-out infinite}
+.nav-ind::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--water,#0891b2) 22%,transparent) 50%,transparent 70%);background-size:250% 100%;background-position:120% 0}
+.app.enter .nav-ind::after{animation:indShine 1.6s ease-in-out .3s 1 both}
 @keyframes indShine{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
 
 /* 5. charts: line draws in, the newest point pulses */
@@ -3295,6 +3296,25 @@ const WM = { eng: null, kind: '', lat: 22.6, lon: 82.4, z: 4.6, pin: null, layer
 const wmKeyOk = (k) => /^AIza[0-9A-Za-z_-]{30,}$/.test(String(k || '').trim());
 function wmGoogleKey() { const m = document.querySelector('meta[name="jaltwin-google-maps-key"]'), a = m && m.content.trim(), b = S.settings && String(S.settings.gmapsKey || '').trim(); return wmKeyOk(a) ? a : wmKeyOk(b) ? b : ''; } // a wrong or placeholder key is ignored
 const wmVisible = () => WELLS.filter(w => w.m.some(([p]) => WM.layers.has(p)));
+/* fast dot list: world position at zoom 0 and colour worked out once, grouped by colour for batched drawing */
+function wmDots() {
+  const list = wmVisible().map(w => { const p = proj(w.lat, w.lon, 0), c = wmColor(w); return { w, x: p[0], y: p[1], c, fc: c.startsWith('#') ? wmRGBA(c, .9) : c }; });
+  return { list };
+}
+/* draw dots in their original order, each with its own thin outline (the original look).
+   Positions and colours are worked out once, and drawing settings change only when the colour does. */
+const wmRGBA = (hex, a) => { const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+function wmPaintDots(ctx, dots, toX, toY, W, H, r, light, sizeOf) {
+  const shown = [], L = dots.list; let cur = '';
+  ctx.lineWidth = 1; ctx.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(8,9,12,.9)';
+  for (let k = 0; k < L.length; k++) {
+    const d = L[k], x = toX(d.x), y = toY(d.y); if (x < -8 || y < -8 || x > W + 8 || y > H + 8) continue;
+    const rr = sizeOf ? sizeOf(d, r) : r; if (rr <= .1) continue;
+    if (d.fc !== cur) { cur = d.fc; ctx.fillStyle = cur; }
+    ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.2832); ctx.fill(); ctx.stroke(); shown.push([x, y, d.w]);
+  }
+  return shown;
+}
 const wmColor = (w) => { const p = w.m.map(x => x[0]).filter(p => WM.layers.has(p)).sort((a, b) => WM_P.indexOf(a) - WM_P.indexOf(b))[0] || w.top; return WM_INFO[p].c; };
 
 /* ---------- engine 1: Google Maps ---------- */
@@ -3319,21 +3339,37 @@ function gmEngine(el) {
   const L = THEME === 'light';
   const map = new google.maps.Map(el, { center: { lat: WM.lat, lng: WM.lon }, zoom: Math.round(WM.z), minZoom: 4, mapTypeId: 'roadmap', styles: L ? null : GM_DARK, backgroundColor: L ? '#f3f1ec' : '#1b1d25', mapTypeControl: true, mapTypeControlOptions: { mapTypeIds: ['roadmap', 'satellite', 'hybrid', 'terrain'], position: google.maps.ControlPosition.TOP_LEFT }, streetViewControl: false, fullscreenControl: true, gestureHandling: 'greedy', clickableIcons: false });
   WM.gcode = new google.maps.Geocoder();
-  const data = new google.maps.Data({ map });
-  const paint = () => { data.forEach(f => data.remove(f)); wmVisible().forEach(w => data.add({ geometry: new google.maps.Data.Point({ lat: w.lat, lng: w.lon }), properties: { i: w.i, c: wmColor(w) } })); };
-  const sty = (f) => ({ icon: { path: google.maps.SymbolPath.CIRCLE, scale: map.getZoom() >= 9 ? 6.5 : map.getZoom() >= 6 ? 4.6 : 3.4, fillColor: f.getProperty('c'), fillOpacity: .92, strokeColor: L ? '#ffffff' : '#0b0c10', strokeWeight: 1 }, title: WELLS[f.getProperty('i')].loc });
-  data.setStyle(sty);
-  data.addListener('click', (e) => { const w = WELLS[e.feature.getProperty('i')]; wmPick(w.lat, w.lon, w); });
-  map.addListener('zoom_changed', () => data.setStyle((f) => sty(f)));
-  map.addListener('click', (e) => wmPick(e.latLng.lat(), e.latLng.lng()));
+  let dots = wmDots(), shown = [], raf = 0;
+  const Dot = class extends google.maps.OverlayView {
+    onAdd() { this.cv = document.createElement('canvas'); this.cv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none'; this.getPanes().overlayLayer.appendChild(this.cv); }
+    onRemove() { if (this.cv) this.cv.remove(); }
+    draw() {
+      const pr = this.getProjection(); if (!pr || !this.cv) return;
+      const W = el.clientWidth, H = el.clientHeight, z = map.getZoom(), sc = Math.pow(2, z), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const tl = pr.fromContainerPixelToDivPixel(new google.maps.Point(0, 0)), c0 = pr.fromContainerPixelToLatLng(new google.maps.Point(0, 0)), o = proj(c0.lat(), c0.lng(), z);
+      if (this.cv.width !== Math.round(W * dpr) || this.cv.height !== Math.round(H * dpr)) { this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); this.cv.style.width = W + 'px'; this.cv.style.height = H + 'px'; }
+      this.cv.style.transform = `translate(${tl.x}px,${tl.y}px)`;
+      const ctx = this.cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const r = z >= 9 ? 6.5 : z >= 6 ? 4.6 : 3.4;
+      shown = wmPaintDots(ctx, dots, (x) => x * sc - o[0], (y) => y * sc - o[1], W, H, r, L);
+    }
+  };
+  const layer = new Dot(); layer.setMap(map);
+  const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; layer.draw(); }); };
+  const paint = () => { dots = wmDots(); redraw(); };
+  map.addListener('bounds_changed', redraw);
+  map.addListener('click', (e) => {
+    const pr = layer.getProjection(); if (pr) { const p = pr.fromLatLngToContainerPixel(e.latLng); let best = null, bd = 10; shown.forEach(([x, y, w]) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = w; } }); if (best) { wmPick(best.lat, best.lon, best); return; } }
+    wmPick(e.latLng.lat(), e.latLng.lng());
+  });
   map.addListener('idle', () => { const c = map.getCenter(); WM.lat = c.lat(); WM.lon = c.lng(); WM.z = map.getZoom(); });
-  let pin = null; paint();
+  let pin = null;
   return {
     fly(lat, lon, z) { map.panTo({ lat, lng: lon }); if (z != null) map.setZoom(Math.round(z)); },
     zoom(dz) { map.setZoom(map.getZoom() + Math.sign(dz)); },
     pin(lat, lon) { if (!pin) pin = new google.maps.Marker({ map, zIndex: 999 }); pin.setPosition({ lat, lng: lon }); if (google.maps.Animation && !moReduce()) pin.setAnimation(google.maps.Animation.DROP); },
     repaint: paint,
-    destroy() { google.maps.event.clearInstanceListeners(map); data.setMap(null); if (pin) pin.setMap(null); el.innerHTML = ''; },
+    destroy() { cancelAnimationFrame(raf); google.maps.event.clearInstanceListeners(map); layer.setMap(null); if (pin) pin.setMap(null); el.innerHTML = ''; },
   };
 }
 
@@ -3344,27 +3380,26 @@ function unproj(x, y, z) { const n = Math.PI - 2 * Math.PI * y / ws(z); return [
 function osmEngine(el) {
   const t0 = performance.now();
   el.innerHTML = '<div class="wm-grid"></div><div class="wm-tiles"></div><canvas class="wm-cv"></canvas><div class="wm-pin"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31s10-11.3 10-19A10 10 0 0 0 2 12c0 7.7 10 19 10 19z"/><circle cx="12" cy="12" r="3.6"/></svg></div><div class="wm-off">Map pictures need internet. The well dots still work: tap one, or use the state list.</div>';
-  const tiles = new Map(), layer = el.querySelector('.wm-tiles'), cv = el.querySelector('.wm-cv'), ctx = cv.getContext('2d'); let ok = 0, bad = 0, W = 0, H = 0, raf = 0, pin = null, vis = wmVisible(), alive = true;
+  const tiles = new Map(), layer = el.querySelector('.wm-tiles'), cv = el.querySelector('.wm-cv'), ctx = cv.getContext('2d'); let ok = 0, bad = 0, W = 0, H = 0, raf = 0, pin = null, vis = wmVisible(), dots = wmDots(), shown = [], lockTz = null, alive = true;
   const toS = (lat, lon) => { const c = proj(WM.lat, WM.lon, WM.z), p = proj(lat, lon, WM.z); return [p[0] - c[0] + W / 2, p[1] - c[1] + H / 2]; };
   const fromS = (x, y) => { const c = proj(WM.lat, WM.lon, WM.z); return unproj(c[0] + x - W / 2, c[1] + y - H / 2, WM.z); };
   const url = (z, x, y) => `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/${THEME === 'light' ? 'light_all' : 'dark_all'}/${z}/${x}/${y}.png`;
   const net = () => { const off = bad > 6 && ok === 0; el.classList.toggle('offline', off); };
   function draw() {
     if (!alive || !el.isConnected) return; W = el.clientWidth; H = el.clientHeight;
-    const tz = Math.max(2, Math.min(13, Math.round(WM.z))), sc = Math.pow(2, WM.z - tz), ts = 256 * sc, c = proj(WM.lat, WM.lon, WM.z), x0 = c[0] - W / 2, y0 = c[1] - H / 2, n = Math.pow(2, tz), keep = new Set();
+    const tz = lockTz != null ? lockTz : Math.max(2, Math.min(13, Math.round(WM.z))), sc = Math.pow(2, WM.z - tz), ts = 256 * sc, c = proj(WM.lat, WM.lon, WM.z), x0 = c[0] - W / 2, y0 = c[1] - H / 2, n = Math.pow(2, tz), keep = new Set();
     for (let tx = Math.floor(x0 / ts); tx <= Math.floor((x0 + W) / ts); tx++) for (let ty = Math.max(0, Math.floor(y0 / ts)); ty <= Math.min(n - 1, Math.floor((y0 + H) / ts)); ty++) {
       const key = `${tz}/${tx}/${ty}`; keep.add(key); let img = tiles.get(key);
       if (!img) { img = new Image(); img.alt = ''; img.draggable = false; img.onload = () => { ok++; img.classList.add('in'); net(); }; img.onerror = () => { bad++; img.remove(); net(); }; img.src = url(tz, ((tx % n) + n) % n, ty); tiles.set(key, img); layer.appendChild(img); }
-      img.style.cssText = `left:${(tx * ts - x0).toFixed(1)}px;top:${(ty * ts - y0).toFixed(1)}px;width:${ts + .6}px;height:${ts + .6}px`;
+      img.style.cssText = `left:0;top:0;width:${ts + .6}px;height:${ts + .6}px;transform:translate3d(${(tx * ts - x0).toFixed(1)}px,${(ty * ts - y0).toFixed(1)}px,0)`;
     }
     tiles.forEach((img, k) => { if (!keep.has(k)) { img.remove(); tiles.delete(k); } });
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const r = WM.z >= 9 ? 6 : WM.z >= 6 ? 4.2 : 3; ctx.lineWidth = 1; ctx.strokeStyle = THEME === 'light' ? 'rgba(255,255,255,.95)' : 'rgba(8,9,12,.9)';
+    const r = WM.z >= 9 ? 6 : WM.z >= 6 ? 4.2 : 3, wsc = Math.pow(2, WM.z);
     const age = (performance.now() - t0) / 1000, intro = age < 1.8 && !moReduce();
-    vis.forEach((w, k) => { const [x, y] = toS(w.lat, w.lon); if (x < -8 || y < -8 || x > W + 8 || y > H + 8) return;
-      let rr = r; if (intro) { const u = Math.max(0, Math.min(1, (age * 1.5 - (k % 50) / 50 * .9) / .45)); if (!u) return; rr = r * (1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)); }
-      ctx.beginPath(); ctx.arc(x, y, Math.max(.1, rr), 0, 6.2832); ctx.fillStyle = wmColor(w); ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke(); });
+    const grow = intro ? (d, rr) => { const k = d.k == null ? (d.k = Math.random()) : d.k, u = Math.max(0, Math.min(1, (age * 1.5 - k * .9) / .45)); return u ? rr * (1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)) : 0; } : null;
+    shown = wmPaintDots(ctx, dots, (x) => x * wsc - x0, (y) => y * wsc - y0, W, H, r, THEME === 'light', grow);
     if (intro) q();
     const pe = el.querySelector('.wm-pin'); if (pin) { const p = toS(pin[0], pin[1]); pe.style.display = 'block'; pe.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; } else pe.style.display = 'none';
   }
@@ -3376,17 +3411,18 @@ function osmEngine(el) {
   const up = (e) => {
     if (!drag) return; const d = drag; drag = null; el.classList.remove('drag'); if (d.moved >= 6 || e.type !== 'pointerup') return;
     const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 9;
-    vis.forEach(w => { const p = toS(w.lat, w.lon), dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = w; } });
+    shown.forEach(([px, py, w]) => { const dd = Math.hypot(px - x, py - y); if (dd < bd) { bd = dd; best = w; } });
     if (best) wmPick(best.lat, best.lon, best); else { const ll = fromS(x, y); wmPick(ll[0], ll[1]); }
   };
-  const wheel = (e) => { e.preventDefault(); const b = el.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? .5 : -.5, e.clientX - b.left, e.clientY - b.top); };
+  const wheel = (e) => { e.preventDefault(); const b = el.getBoundingClientRect(), d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; zoomAt(Math.max(-.6, Math.min(.6, -d * .005)), e.clientX - b.left, e.clientY - b.top); };
   const dbl = (e) => { const b = el.getBoundingClientRect(); zoomAt(1, e.clientX - b.left, e.clientY - b.top); };
   const key = (e) => { const m = { ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60] }[e.key]; if (m) { e.preventDefault(); const c = proj(WM.lat, WM.lon, WM.z), ll = unproj(c[0] + m[0], c[1] + m[1], WM.z); WM.lat = ll[0]; WM.lon = ll[1]; q(); } else if (e.key === '+' || e.key === '=') zoomAt(.5); else if (e.key === '-') zoomAt(-.5); else if (e.key === 'Enter') { const ll = fromS(W / 2, H / 2); wmPick(ll[0], ll[1]); } };
   el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', wheel, { passive: false }); el.addEventListener('dblclick', dbl); el.addEventListener('keydown', key);
   const ro = new ResizeObserver(q); ro.observe(el); draw();
   return {
-    fly(lat, lon, z) { const a = { lat: WM.lat, lon: WM.lon, z: WM.z }, b = { lat, lon, z: z == null ? WM.z : z }, t0 = performance.now(); const st = (t) => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); WM.lat = a.lat + (b.lat - a.lat) * e; WM.lon = a.lon + (b.lon - a.lon) * e; WM.z = a.z + (b.z - a.z) * e; draw(); if (k < 1 && alive) requestAnimationFrame(st); }; requestAnimationFrame(st); },
-    zoom(dz) { zoomAt(dz * .75); }, pin(lat, lon) { pin = [lat, lon]; q(); const pe = el.querySelector('.wm-pin'); if (pe) { pe.classList.remove('pdrop'); void pe.offsetWidth; pe.classList.add('pdrop'); } }, repaint() { vis = wmVisible(); q(); },
+    fly(lat, lon, z) { const a = { lat: WM.lat, lon: WM.lon, z: WM.z }, b = { lat, lon, z: z == null ? WM.z : z }, t0 = performance.now(); lockTz = Math.max(2, Math.min(13, Math.round(a.z))); const fid = (this._fid = (this._fid || 0) + 1);
+      const st = (t) => { if (fid !== this._fid) return; const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); WM.lat = a.lat + (b.lat - a.lat) * e; WM.lon = a.lon + (b.lon - a.lon) * e; WM.z = a.z + (b.z - a.z) * e; if (k >= 1) lockTz = null; draw(); if (k < 1 && alive) requestAnimationFrame(st); }; requestAnimationFrame(st); },
+    zoom(dz) { zoomAt(dz * .75); }, pin(lat, lon) { pin = [lat, lon]; q(); const pe = el.querySelector('.wm-pin'); if (pe) { pe.classList.remove('pdrop'); void pe.offsetWidth; pe.classList.add('pdrop'); } }, repaint() { vis = wmVisible(); dots = wmDots(); q(); },
     destroy() { alive = false; ro.disconnect(); ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'dblclick', 'keydown'].forEach((t, i) => el.removeEventListener(t, [down, move, up, up, dbl, key][i])); el.removeEventListener('wheel', wheel); el.classList.remove('offline', 'drag'); el.innerHTML = ''; },
   };
 }
