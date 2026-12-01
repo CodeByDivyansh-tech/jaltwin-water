@@ -717,6 +717,92 @@ td{border-bottom-color:var(--line)}
 .pp-lang button.on{background:#fff;color:#0f4c7a;opacity:1}
 .pp[lang=hi],.pp[lang=kn]{line-height:1.55}
 
+/* ===================== MOTION PACK (app) ===================== */
+@property --wy{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --wx{syntax:'<length>';inherits:false;initial-value:0px}
+
+/* 4. page switch: old page fades out, new cards rise in one after another (only when you change page) */
+.page{animation:none}
+.app.enter .page{animation:pageIn .42s var(--ease)}
+.page.leaving{opacity:0;transform:translateY(-6px);transition:opacity .14s ease,transform .14s ease}
+.app.enter .page>*,.app.enter .page>.grid>*{animation:moUp .55s var(--ease) both}
+.app.enter .page>*:nth-child(2),.app.enter .page>.grid>*:nth-child(2){animation-delay:.05s}
+.app.enter .page>*:nth-child(3),.app.enter .page>.grid>*:nth-child(3){animation-delay:.1s}
+.app.enter .page>*:nth-child(4),.app.enter .page>.grid>*:nth-child(4){animation-delay:.15s}
+.app.enter .page>*:nth-child(5),.app.enter .page>.grid>*:nth-child(5){animation-delay:.2s}
+.app.enter .page>*:nth-child(n+6),.app.enter .page>.grid>*:nth-child(n+6){animation-delay:.25s}
+@keyframes moUp{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+/* 2. page title: letters rise with a blur, then a one-time glint */
+.top h1 .word{animation:none!important;white-space:nowrap}
+.top h1 .tl{display:inline-block}
+.app.enter .top h1 .tl{animation:tlIn .5s var(--ease) both,tlGlint 1.1s ease both;animation-delay:calc(var(--i)*22ms),calc(.45s + var(--i)*35ms)}
+@keyframes tlIn{from{opacity:0;transform:translateY(.45em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes tlGlint{0%,100%{color:inherit;text-shadow:none}45%{color:var(--water,#0891b2);text-shadow:0 0 14px color-mix(in srgb,var(--water,#0891b2) 55%,transparent)}}
+
+/* 7. sliding, slightly springy menu highlight */
+.nav{position:relative}
+.nav a{position:relative;z-index:1}
+.nav a.on{background:transparent!important;box-shadow:none!important}
+.nav-ind{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:var(--primary-soft);pointer-events:none;transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .4s var(--ease),height .4s var(--ease)}
+:root[data-theme=dark] .nav-ind{box-shadow:inset 2px 0 0 var(--primary)}
+.nav-ind::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--water,#0891b2) 22%,transparent) 50%,transparent 70%);background-size:250% 100%;animation:indShine 3.2s ease-in-out infinite}
+@keyframes indShine{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
+
+/* 5. charts: line draws in, the newest point pulses */
+.spark .endpt{transform-box:fill-box;transform-origin:center;animation:endPulse 1.5s ease-out infinite}
+@keyframes endPulse{0%{opacity:1;r:3.2}60%{opacity:.5;r:5.5}100%{opacity:1;r:3.2}}
+.app.enter .spark path[opacity]{animation:fade .9s ease both .3s}
+
+/* 6. tank: two waves moving in opposite directions, bubbles rising */
+.tank .fill::before{content:"";position:absolute;left:-50%;width:200%;height:18px;top:-7px;opacity:.45;background:radial-gradient(circle at 25% -4px,transparent 11px,currentColor 12px) 0 0/40px 18px repeat-x;color:#9AD8F5;animation:wave 2.6s linear infinite reverse}
+:root[data-theme=dark] .tank .fill::before{color:#a5f3fc}
+.tank .fill::after{content:"";position:absolute;inset:8px 0 0;background:radial-gradient(circle,rgba(255,255,255,.55) 0 1.6px,transparent 2.4px) 10px 0/38px 46px,radial-gradient(circle,rgba(255,255,255,.4) 0 1.2px,transparent 2px) 28px 20px/52px 60px;animation:bubbles 3.4s linear infinite;opacity:.8}
+@keyframes bubbles{to{background-position:10px -46px,28px -40px}}
+
+/* 8. a new alert: card shakes and glows, count bumps, toast wiggles */
+.pill .dotc.pulse{animation:pulse 1.8s infinite}
+.pill.p-warn,.pill.p-bad{animation:pillGlow 2.2s ease-in-out infinite}
+@keyframes pillGlow{50%{box-shadow:0 0 0 5px color-mix(in srgb,currentColor 14%,transparent)}}
+body.alert-hit .oa-card{animation:shake .55s cubic-bezier(.36,.07,.19,.97) both,alertGlow 1.6s ease both}
+body.alert-hit .nav a .count,body.alert-hit #bell .dot{animation:bump .6s cubic-bezier(.3,1.6,.5,1) both}
+body.alert-hit #bell svg{animation:ring .9s ease both}
+.list-item.fresh{animation:freshIn .6s cubic-bezier(.2,1.2,.4,1) both,alertGlow 1.8s ease both .2s}
+.toast{animation:toastIn .5s var(--ease),shake .5s cubic-bezier(.36,.07,.19,.97) .5s}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+@keyframes alertGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--bad) 18%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
+@keyframes freshIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+
+/* 9. Water Map: pin drops with a ripple, panel slides in */
+.wm-pin.pdrop svg{animation:wmdrop .5s cubic-bezier(.2,1.4,.4,1)}
+.wm-pin::before,.wm-pin::after{content:"";position:absolute;left:-18px;top:-7px;width:36px;height:14px;border-radius:50%;border:2px solid var(--primary);opacity:0}
+.wm-pin.pdrop::before{animation:pinRip 1.1s ease-out .35s}
+.wm-pin.pdrop::after{animation:pinRip 1.1s ease-out .55s}
+@keyframes pinRip{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}
+#wmPanel.wm-in>*{animation:moSlide .45s var(--ease) both}
+#wmPanel.wm-in>*:nth-child(2){animation-delay:.06s}#wmPanel.wm-in>*:nth-child(3){animation-delay:.12s}#wmPanel.wm-in>*:nth-child(4){animation-delay:.18s}#wmPanel.wm-in>*:nth-child(n+5){animation-delay:.24s}
+@keyframes moSlide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+
+/* 10. Water Passport: tick / cross draws itself; scan line over the QR */
+.pp-ic{width:34px;height:34px;flex:none;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pp-ic.ok{stroke:var(--good)}.pp-ic.bad{stroke:var(--bad)}.pp-ic.over{stroke:var(--warn)}
+.pp-ic circle{stroke-dasharray:95;stroke-dashoffset:95;animation:icDraw .7s ease-out .15s forwards;opacity:.35}
+.pp-ic path{stroke-dasharray:40;stroke-dashoffset:40;animation:icDraw .5s ease-out .7s forwards}
+@keyframes icDraw{to{stroke-dashoffset:0}}
+.qrbox{position:relative;overflow:hidden}
+.qrbox:has(svg)::after{content:"";position:absolute;left:6%;right:6%;top:0;height:3px;border-radius:3px;background:var(--water,#0891b2);box-shadow:0 0 14px 3px color-mix(in srgb,var(--water,#0891b2) 55%,transparent);animation:scanQR 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes scanQR{0%{top:4%;opacity:0}10%{opacity:1}50%{top:94%;opacity:1}60%{opacity:0}100%{top:4%;opacity:0}}
+
+/* 3. landing hero: the coloured words fill up with water */
+.hero-h .neon{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.5' stop-color='%230EA5C6'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 92 Q30 80 60 92 T120 92 T180 92 T240 92 V200 H0Z' fill='%2322D3EE' fill-opacity='.6'/%3E%3Cpath d='M0 100 Q30 88 60 100 T120 100 T180 100 T240 100 V200 H0Z' fill='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(var(--ink),var(--ink));background-size:240px 200%,100% 100%;background-repeat:repeat-x,no-repeat;background-position:var(--wx) var(--wy),0 0;
+  animation:kwUp .8s var(--ease) forwards,tyFill 2.4s cubic-bezier(.45,0,.2,1) 1.1s forwards,tyWave 2.6s linear infinite;padding-bottom:.04em}
+:root[data-theme=dark] .hero-h .neon{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.5' stop-color='%2367E8F9'/%3E%3Cstop offset='1' stop-color='%23A855F7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 92 Q30 80 60 92 T120 92 T180 92 T240 92 V200 H0Z' fill='%23A5F3FC' fill-opacity='.6'/%3E%3Cpath d='M0 100 Q30 88 60 100 T120 100 T180 100 T240 100 V200 H0Z' fill='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(var(--ink),var(--ink))}
+@keyframes tyFill{to{--wy:93%}}
+@keyframes tyWave{to{--wx:240px}}
+
+@media (prefers-reduced-motion:reduce){.qrbox::after,.tank .fill::before,.tank .fill::after,.nav-ind::after{display:none}.pp-ic circle,.pp-ic path{stroke-dashoffset:0}.hero-h .neon{--wy:93%}}
+
 </style>
 </head>
 <body>
@@ -2153,7 +2239,7 @@ const readingTag = () => R.mode === 'sim' ? TAG.sim : TAG.sensor;
 const testTag = (t) => t.demo ? TAG.demo : (t.method === 'lab' ? TAG.lab : t.method === 'field' ? TAG.field : TAG.sensor);
 
 function spark(vals, color = '#0B5D73', h = 46) {
-  const v = vals.filter(x => x != null); if (v.length < 2) return `<svg class="spark" viewBox="0 0 200 ${h}"></svg>`;
+  const v = vals.filter(x => x != null); if (v.length < 2) return `<svg class="spark" viewBox="0 0 200 ${h}"><circle class="endpt" cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="3.2" fill="${color}"/></svg>`;
   const mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn || 1;
   const pts = vals.map((x, i) => x == null ? null : [i / (vals.length - 1) * 200, h - 4 - (x - mn) / rg * (h - 8)]).filter(Boolean);
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
@@ -3245,7 +3331,7 @@ function gmEngine(el) {
   return {
     fly(lat, lon, z) { map.panTo({ lat, lng: lon }); if (z != null) map.setZoom(Math.round(z)); },
     zoom(dz) { map.setZoom(map.getZoom() + Math.sign(dz)); },
-    pin(lat, lon) { if (!pin) pin = new google.maps.Marker({ map, zIndex: 999 }); pin.setPosition({ lat, lng: lon }); },
+    pin(lat, lon) { if (!pin) pin = new google.maps.Marker({ map, zIndex: 999 }); pin.setPosition({ lat, lng: lon }); if (google.maps.Animation && !moReduce()) pin.setAnimation(google.maps.Animation.DROP); },
     repaint: paint,
     destroy() { google.maps.event.clearInstanceListeners(map); data.setMap(null); if (pin) pin.setMap(null); el.innerHTML = ''; },
   };
@@ -3256,6 +3342,7 @@ const ws = (z) => 256 * Math.pow(2, z);
 function proj(lat, lon, z) { const s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180); return [(lon + 180) / 360 * ws(z), (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * ws(z)]; }
 function unproj(x, y, z) { const n = Math.PI - 2 * Math.PI * y / ws(z); return [180 / Math.PI * Math.atan(Math.sinh(n)), x / ws(z) * 360 - 180]; }
 function osmEngine(el) {
+  const t0 = performance.now();
   el.innerHTML = '<div class="wm-grid"></div><div class="wm-tiles"></div><canvas class="wm-cv"></canvas><div class="wm-pin"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31s10-11.3 10-19A10 10 0 0 0 2 12c0 7.7 10 19 10 19z"/><circle cx="12" cy="12" r="3.6"/></svg></div><div class="wm-off">Map pictures need internet. The well dots still work: tap one, or use the state list.</div>';
   const tiles = new Map(), layer = el.querySelector('.wm-tiles'), cv = el.querySelector('.wm-cv'), ctx = cv.getContext('2d'); let ok = 0, bad = 0, W = 0, H = 0, raf = 0, pin = null, vis = wmVisible(), alive = true;
   const toS = (lat, lon) => { const c = proj(WM.lat, WM.lon, WM.z), p = proj(lat, lon, WM.z); return [p[0] - c[0] + W / 2, p[1] - c[1] + H / 2]; };
@@ -3274,7 +3361,11 @@ function osmEngine(el) {
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const r = WM.z >= 9 ? 6 : WM.z >= 6 ? 4.2 : 3; ctx.lineWidth = 1; ctx.strokeStyle = THEME === 'light' ? 'rgba(255,255,255,.95)' : 'rgba(8,9,12,.9)';
-    vis.forEach(w => { const [x, y] = toS(w.lat, w.lon); if (x < -8 || y < -8 || x > W + 8 || y > H + 8) return; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = wmColor(w); ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke(); });
+    const age = (performance.now() - t0) / 1000, intro = age < 1.8 && !moReduce();
+    vis.forEach((w, k) => { const [x, y] = toS(w.lat, w.lon); if (x < -8 || y < -8 || x > W + 8 || y > H + 8) return;
+      let rr = r; if (intro) { const u = Math.max(0, Math.min(1, (age * 1.5 - (k % 50) / 50 * .9) / .45)); if (!u) return; rr = r * (1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)); }
+      ctx.beginPath(); ctx.arc(x, y, Math.max(.1, rr), 0, 6.2832); ctx.fillStyle = wmColor(w); ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke(); });
+    if (intro) q();
     const pe = el.querySelector('.wm-pin'); if (pin) { const p = toS(pin[0], pin[1]); pe.style.display = 'block'; pe.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; } else pe.style.display = 'none';
   }
   const q = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -3295,7 +3386,7 @@ function osmEngine(el) {
   const ro = new ResizeObserver(q); ro.observe(el); draw();
   return {
     fly(lat, lon, z) { const a = { lat: WM.lat, lon: WM.lon, z: WM.z }, b = { lat, lon, z: z == null ? WM.z : z }, t0 = performance.now(); const st = (t) => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); WM.lat = a.lat + (b.lat - a.lat) * e; WM.lon = a.lon + (b.lon - a.lon) * e; WM.z = a.z + (b.z - a.z) * e; draw(); if (k < 1 && alive) requestAnimationFrame(st); }; requestAnimationFrame(st); },
-    zoom(dz) { zoomAt(dz * .75); }, pin(lat, lon) { pin = [lat, lon]; q(); }, repaint() { vis = wmVisible(); q(); },
+    zoom(dz) { zoomAt(dz * .75); }, pin(lat, lon) { pin = [lat, lon]; q(); const pe = el.querySelector('.wm-pin'); if (pe) { pe.classList.remove('pdrop'); void pe.offsetWidth; pe.classList.add('pdrop'); } }, repaint() { vis = wmVisible(); q(); },
     destroy() { alive = false; ro.disconnect(); ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'dblclick', 'keydown'].forEach((t, i) => el.removeEventListener(t, [down, move, up, up, dbl, key][i])); el.removeEventListener('wheel', wheel); el.classList.remove('offline', 'drag'); el.innerHTML = ''; },
   };
 }
@@ -3345,7 +3436,7 @@ async function wmGeocode(q) {
 }
 
 /* ---------- picking a place ---------- */
-function wmSet(html, keep) { const p = $('#wmPanel'); if (p) p.innerHTML = html; if (keep) WM.last_html = html; }
+function wmSet(html, keep) { const p = $('#wmPanel'); if (p) { p.innerHTML = html; if (keep) { p.classList.remove('wm-in'); void p.offsetWidth; p.classList.add('wm-in'); } } if (keep) WM.last_html = html; }
 async function wmPick(lat, lon, well) {
   WM.pin = [lat, lon]; if (WM.eng) WM.eng.pin(lat, lon); const my = ++WM.pickSeq;
   if (well) { wmSet(wmPanel({ lat, lon, state: well.st, district: well.dist, town: well.loc, how: 'well' }), 1); return; }
@@ -3543,7 +3634,7 @@ function ccUpdate(el) {
   if (isNaN(v) || v < 0) return;
   if (k.includes('.')) { const [, key, f] = k.split('.'); s.p = s.p || {}; s.p[key] = s.p[key] || {}; s.p[key][f] = v; } else s[k] = v;
   const c = costCfg(), hz = CUR.page === 'plan' && WM.curPl ? planHz() : costHz(), r = costCalc(c, hz);
-  const box = $('#ccRes'); if (box) box.innerHTML = CUR.page === 'plan' ? planCost(r, c) : costResults(r, c);
+  const box = $('#ccRes'); if (box) moSwap(box, CUR.page === 'plan' ? planCost(r, c) : costResults(r, c));
   clearTimeout(ccT); ccT = setTimeout(save, 400);
 }
 document.addEventListener('input', (e) => { const t = e.target.closest('[data-cc]'); if (t) ccUpdate(t); });
@@ -3612,6 +3703,83 @@ document.addEventListener('click', (e) => {
   else if (a === 'cc-reset') { if (S.settings.cost) delete S.settings.cost.p; save(); render(); }
 });
 
+/* ============ MOTION: small animations that make the app feel alive ============
+   Rules: quick (under ~0.6 s), never block a click, and all switched off for "reduce motion". */
+const MO = { prevPage: null, navRect: null, oaPrev: null, seen: null };
+const moReduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* page title: words made of single letters, each rising in with a short glint */
+function moTitle(title) {
+  let i = 0;
+  return title.split(' ').map(w => `<span class="word">${[...w].map(c => `<span class="tl" style="--i:${i++}">${esc(c)}</span>`).join('')}</span>`).join(' ');
+}
+
+/* leave the old page with a quick fade, then draw the new one */
+function moNavigate() {
+  const pg = document.querySelector('.app .page');
+  const next = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'overview';
+  if (!pg || moReduce() || next === MO.prevPage || ['welcome', 'deck', 'p'].includes(next)) { render(); return; }
+  pg.classList.add('leaving'); setTimeout(render, 140);
+}
+
+/* called at the end of every app render */
+function moAfterRender(page) {
+  const nav = MO.prevPage !== page; MO.prevPage = page;
+  const app = document.querySelector('.app'); if (!app) return;
+  if (nav && !moReduce()) app.classList.add('enter');
+  moNavInd(nav);
+  // alerts: something new appeared since the last render
+  const open = openAlerts(), ids = new Set(open.map(a => a.id));
+  if (MO.seen && !moReduce()) {
+    const fresh = [...ids].filter(id => !MO.seen.has(id));
+    if (fresh.length) {
+      document.body.classList.remove('alert-hit'); void document.body.offsetWidth; document.body.classList.add('alert-hit');
+      setTimeout(() => document.body.classList.remove('alert-hit'), 1800);
+      fresh.forEach(id => $$(`a[href="#/alerts/${id}"]`).forEach(el => el.classList.add('fresh')));
+    }
+  }
+  MO.seen = ids; MO.oaPrev = open.length;
+}
+
+/* sliding highlight in the left menu */
+function moNavInd(animate) {
+  const navEl = document.querySelector('.nav'), a = navEl && navEl.querySelector('a.on'); if (!a) return;
+  let ind = navEl.querySelector('.nav-ind'); if (!ind) { ind = document.createElement('span'); ind.className = 'nav-ind'; navEl.prepend(ind); }
+  const r = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
+  const put = (q) => { ind.style.transform = `translate(${q.x}px,${q.y}px)`; ind.style.width = q.w + 'px'; ind.style.height = q.h + 'px'; };
+  if (animate && MO.navRect && !moReduce()) { ind.style.transition = 'none'; put(MO.navRect); void ind.offsetWidth; ind.style.transition = ''; requestAnimationFrame(() => put(r)); }
+  else put(r);
+  MO.navRect = r;
+}
+addEventListener('resize', () => moNavInd(false));
+
+/* roll a number shown inside text (keeps ₹, commas and words around it) */
+function moRollText(el, fromText) {
+  const toText = el.textContent, re = /-?[\d,]+(\.\d+)?/;
+  const mf = String(fromText || '').match(re), mt = toText.match(re); if (!mf || !mt || moReduce()) return;
+  const a = parseFloat(mf[0].replace(/,/g, '')), b = parseFloat(mt[0].replace(/,/g, '')); if (a === b || isNaN(a) || isNaN(b)) return;
+  const dec = (mt[1] || '').length ? mt[1].length - 1 : 0, comma = mt[0].includes(','), t0 = performance.now(), dur = 500;
+  const fmt = (v) => comma ? v.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec);
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = toText.replace(re, fmt(a + (b - a) * e)); if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = toText; };
+  requestAnimationFrame(step);
+}
+/* swap a block's HTML but roll its numbers and grow its bars from the old values */
+function moSwap(box, html) {
+  const old = [...box.querySelectorAll('b,em')].map(e => e.textContent), oldW = [...box.querySelectorAll('.cc-cmp i b')].map(b => b.style.width);
+  box.innerHTML = html;
+  [...box.querySelectorAll('b,em')].forEach((e, i) => { if (old[i] != null && old[i] !== e.textContent && /\d/.test(e.textContent)) moRollText(e, old[i]); });
+  const bars = [...box.querySelectorAll('.cc-cmp i b')];
+  if (!moReduce() && oldW.length === bars.length) { bars.forEach((b, i) => { b.dataset.w = b.style.width; b.style.transition = 'none'; b.style.width = oldW[i]; }); void box.offsetWidth; bars.forEach(b => { b.style.transition = ''; b.style.width = b.dataset.w; }); }
+}
+
+/* Water Passport: a tick or cross that draws itself */
+function ppIcon(kind) {
+  if (kind === 'pass') return '<svg class="pp-ic ok" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><path d="M11 18.5l5 5 9-11"/></svg>';
+  if (kind === 'fail') return '<svg class="pp-ic bad" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><path d="M12.5 12.5l11 11M23.5 12.5l-11 11"/></svg>';
+  if (kind === 'over') return '<svg class="pp-ic over" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><path d="M18 10v9l6 4"/></svg>';
+  return '';
+}
+
 /* ============ ICONS ============ */
 const ic = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -3662,7 +3830,7 @@ function shell(active, title, crumb, body) {
   </aside>
   <div class="main">
     <header class="top">
-      <div><div class="crumb">${esc(S.station.name)} · ${esc(S.station.village)}</div><h1>${title.split(' ').map((w, i) => `<span class="word" style="animation-delay:${i * 80}ms">${w}</span>`).join(' ')}</h1></div>
+      <div><div class="crumb">${esc(S.station.name)} · ${esc(S.station.village)}</div><h1>${moTitle(title)}</h1></div>
       <div class="top-right">
         ${sc}
         <div style="position:relative">
@@ -3689,10 +3857,10 @@ function pgOverview() {
     ...S.maintenance.slice(0, 3).map(m => ({ t: m.date, txt: m.type, k: 'Maintenance', cls: 'p-info' }))].sort((a, b) => String(b.t).localeCompare(String(a.t))).slice(0, 5);
   return `
   <div class="grid g4">
-    <div class="card"><div class="label">Station status</div><div style="margin:12px 0 8px"><span class="pill ${st.cls}" style="font-size:15px;padding:6px 13px"><span class="dotc ${st.cls === 'p-good' ? 'pulse' : ''}"></span>${st.text}</span></div><div class="note" data-k="stsub">${esc(st.sub)}</div></div>
+    <div class="card"><div class="label">Station status</div><div style="margin:12px 0 8px"><span class="pill ${st.cls}" style="font-size:15px;padding:6px 13px"><span class="dotc pulse"></span>${st.text}</span></div><div class="note" data-k="stsub">${esc(st.sub)}</div></div>
     <div class="card"><div class="head-row"><div class="label">Water produced today</div>${readingTag()}</div><div class="big" style="margin-top:8px"><span data-k="litres">${Math.round(r.litres || 0)}</span><small>litres</small></div><div class="note">Counted from tank level rise</div></div>
     <div class="card"><div class="head-row"><div class="label">Last germ test (treated water)</div>${lt ? testTag(lt) : ''}</div>${lt ? `<div class="mid" style="margin-top:10px;color:${lt.values.bacteria === 'negative' ? 'var(--good)' : lt.values.bacteria === 'positive' ? 'var(--bad)' : 'var(--ink)'}">${lt.values.bacteria === 'negative' ? 'Passed' : lt.values.bacteria === 'positive' ? 'Failed' : 'Not tested'}</div><div class="note">${fmtDate(lt.date)} · H2S strip</div>` : '<div class="note" style="margin-top:12px">No test recorded yet</div>'}</div>
-    <a class="card" href="#/alerts" style="text-decoration:none;color:inherit"><div class="label">Open alerts</div><div class="big" style="margin-top:8px;color:${oa.length ? 'var(--bad)' : 'var(--ink)'}">${oa.length}</div><div class="note">${oa.length ? esc(oa[0].title) : 'Nothing needs attention'}</div></a>
+    <a class="card oa-card" href="#/alerts" style="text-decoration:none;color:inherit"><div class="label">Open alerts</div><div class="big" style="margin-top:8px;color:${oa.length ? 'var(--bad)' : 'var(--ink)'}">${oa.length}</div><div class="note">${oa.length ? esc(oa[0].title) : 'Nothing needs attention'}</div></a>
   </div>
   <div class="grid ov3" style="margin-top:20px">
     <div class="card"><div class="head-row"><div><h3>Treated water tank</h3><div class="sub">Covered storage · stage 5</div></div>${readingTag()}</div>
@@ -3941,13 +4109,14 @@ function passportBody() {
   const lastM = S.maintenance[0];
   const next = bac ? new Date(new Date(bac.date).getTime() + 7 * 86400000) : null;
   const overdue = !bac || Date.now() - new Date(bac.date) > 30 * 86400000;
-  const st = stationStatus();
+  const bad = bac && bac.values.bacteria === 'positive';
+  const st = bad ? { cls: 'p-bad', text: 'Attention needed' } : stationStatus();
   const big = !bac ? { c: 'var(--muted)', t: pt('noTest'), s: pt('noTestS') } : bac.values.bacteria === 'negative' ? { c: 'var(--good)', t: pt('pass'), s: `${pt('passS')} · ${ppDate(bac.date)}` } : { c: 'var(--bad)', t: pt('fail'), s: `${pt('failS')} · ${ppDate(bac.date)}` };
   return `<div class="pp" lang="${PPL}">
     <div class="pp-head"><div class="t">${LOGO(26).replace('#0B5D73', '#fff')}${pt('title')}</div><div class="s">${esc(S.station.name)} · <span class="mono" id="stid">${esc(S.station.id)}</span></div><div class="s">${esc(S.station.site)}, ${esc(S.station.village)}</div>${ppLangBar()}</div>
     <div class="pp-body">
       ${R.mode === 'sim' || bac?.demo ? `<div class="ribbon" style="font-size:12.5px">${pt('demo')}</div>` : ''}
-      <div class="card" style="border-left:5px solid ${big.c}"><div style="font-family:var(--f-head);font-size:21px;font-weight:700;color:${big.c}">${overdue && bac ? pt('overdue') : big.t}</div><div class="note" style="margin-top:4px">${big.s}</div><div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${bac ? testTag(bac) : ''}<span class="pill ${st.cls}" style="font-size:12px">${pt(st.text)}</span></div></div>
+      <div class="card" style="border-left:5px solid ${overdue && bac && !bad ? 'var(--warn)' : big.c}"><div style="font-family:var(--f-head);font-size:21px;font-weight:700;color:${overdue && bac && !bad ? 'var(--warn)' : big.c};display:flex;align-items:center;gap:10px">${ppIcon(!bac ? '' : bad ? 'fail' : overdue ? 'over' : 'pass')}<span>${overdue && bac && !bad ? pt('overdue') : big.t}</span></div><div class="note" style="margin-top:4px">${big.s}</div><div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${bac ? testTag(bac) : ''}<span class="pill ${st.cls}" style="font-size:12px">${pt(st.text)}</span></div></div>
       <div class="card"><div style="font-weight:600;margin-bottom:4px">${pt('lab')}</div>${labF ? `${labF.values.fluoride != null ? `<div class="kv"><span>${pt('F')}</span><b>${labF.values.fluoride} mg/L</b></div>` : ''}${labF.values.arsenic != null ? `<div class="kv"><span>${pt('As')}</span><b>${labF.values.arsenic} mg/L</b></div>` : ''}<div class="note" style="font-size:12.5px">${esc(labF.lab || 'Laboratory')} · ${ppDate(labF.date)}</div>` : `<div class="note">${pt('noLab')}</div>`}</div>
       <div class="card"><div class="head-row"><div style="font-weight:600">${pt('live')}</div>${readingTag()}</div>
         <div class="kv"><span>${pt('turb')}</span><b class="mono">${r.turbOut != null ? r.turbOut.toFixed(1) + ' NTU' : '—'}</b></div><div class="kv"><span>${pt('tds')}</span><b class="mono">${r.tds != null ? Math.round(r.tds) + ' mg/L' : '—'}</b></div><div class="kv"><span>${pt('tank')}</span><b class="mono">${r.tank != null ? Math.round(r.tank) + '%' : '—'}</b></div>
@@ -4067,6 +4236,7 @@ function render() {
   if (page === 'passport') scrambleId();
   if (page === 'settings') bindSettings();
   if (page === 'watermap') wmInit();
+  moAfterRender(page);
   window.scrollTo({ top: 0 });
 }
 const sig = () => S.alerts.map(a => a.id + a.status).join() + '|' + R.scenario + '|' + R.mode + '|' + S.maintenance.length;
@@ -4110,8 +4280,8 @@ function liveUpdate() {
   const r = last();
   const set = (k, v) => $$(`[data-k="${k}"]`).forEach(el => el.textContent = v);
   if (r.t) {
-    set('litres', Math.round(r.litres)); set('tank', Math.round(r.tank)); set('fill', r.fill.toFixed(2));
-    set('tin', r.turbIn != null ? r.turbIn.toFixed(1) : '—'); set('tout', r.turbOut != null ? r.turbOut.toFixed(1) : '—');
+    const roll = (k, v, d) => $$(`[data-k="${k}"]`).forEach(el => { if (v == null) el.textContent = '—'; else countTo(el, +(+v).toFixed(d), d, 600); });
+    roll('litres', r.litres, 0); roll('tank', r.tank, 0); roll('fill', r.fill, 2); roll('tin', r.turbIn, 1); roll('tout', r.turbOut, 1);
     SENSORS.forEach(s => $$(`[data-k="${s.k}"]`).forEach(el => { const v = r[s.k]; if (v == null) el.textContent = '—'; else countTo(el, +v.toFixed(s.dec), s.dec, 500); }));
     set('lastat', ago(r.t)); set('nread', R.readings.length);
     $$('[data-conn]').forEach(el => { const v = r[el.dataset.conn]; el.textContent = v == null ? 'No data' : R.mode === 'sim' ? 'Simulated · updated just now' : 'Connected'; });
@@ -4189,7 +4359,7 @@ function intro(done) {
 seedHistory();
 LAB.playing = true;
 R.listeners.push(liveUpdate);
-addEventListener('hashchange', render);
+addEventListener('hashchange', moNavigate);
 render(); if (!window.DECK_ONLY) preloader();
 setInterval(tick, 1500);
 
